@@ -101,6 +101,12 @@ fun <T> LumenQuestionCard(
         positionalThreshold = { it * 0.35f },
     )
 
+    LaunchedEffect(swipe.targetValue) {
+        if (swipe.targetValue != SwipeToDismissBoxValue.Settled) {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+    }
+
     AnimatedVisibility(
         visible = !gone,
         exit = shrinkVertically(tween(LumenMotion.Medium, 0, LumenMotion.EmphasizedAccelerate)) + fadeOut(tween(LumenMotion.Short)),
@@ -109,7 +115,46 @@ fun <T> LumenQuestionCard(
             state = swipe,
             enableDismissFromStartToEnd = suggested != null,
             enableDismissFromEndToStart = onSkip != null,
-            backgroundContent = {},
+            backgroundContent = {
+                val dir = swipe.dismissDirection
+                if (dir != SwipeToDismissBoxValue.Settled) {
+                    val isAccept = dir == SwipeToDismissBoxValue.StartToEnd
+                    val bg = if (isAccept) c.successSoft else c.secondarySoft
+                    val fg = if (isAccept) c.onSuccessSoft else c.onSecondarySoft
+                    val armed = swipe.targetValue != SwipeToDismissBoxValue.Settled
+                    val frac = (swipe.progress * 2.5f).coerceIn(0f, 1f)
+                    val tier = LumenTheme.motionTier
+                    val bloom by androidx.compose.animation.core.animateFloatAsState(
+                        if (tier == com.lumen.theme.motion.LumenMotionTier.Expressive && armed) 1f else 0f,
+                        LumenMotion.spatialSpring(),
+                        label = "qBloom",
+                    )
+                    androidx.compose.foundation.layout.Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .background(bg.copy(alpha = frac * 0.65f), RoundedCornerShape(16.dp)),
+                    ) {
+                        androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+                            if (bloom > 0.01f) {
+                                val ox = if (isAccept) 36.dp.toPx() else size.width - 36.dp.toPx()
+                                drawCircle(bg, size.width * bloom, androidx.compose.ui.geometry.Offset(ox, size.height / 2f))
+                            }
+                        }
+                        Row(
+                            Modifier.fillMaxWidth().padding(24.dp),
+                            horizontalArrangement = if (isAccept) Arrangement.Start else Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                if (isAccept) suggested?.let { "Accept ${label(it)}" } ?: "" else skipLabel,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = fg.copy(alpha = frac),
+                            )
+                        }
+                    }
+                }
+            },
             modifier = modifier.semantics {
                 customActions = listOfNotNull(
                     suggested?.let { s -> CustomAccessibilityAction("Answer ${label(s)}") { answer(s); true } },

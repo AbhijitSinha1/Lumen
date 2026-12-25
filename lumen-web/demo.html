@@ -1,29 +1,155 @@
-<!doctype html><html data-density="compact"><head><meta charset="utf-8">
-<link rel="stylesheet" href="lumen.css">
-<link rel="stylesheet" href="lumen-components.css">
-<style>body{margin:0}.wrap{display:flex;height:720px}.main{flex:1;padding:24px 32px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
-table{border-collapse:collapse;width:100%} th{text-align:left;color:var(--lumen-ink-muted);font:600 12px/16px var(--lumen-font-body);letter-spacing:.4px}
-th{padding:var(--lumen-row-padding-y) var(--lumen-cell-padding);border-bottom:1px solid var(--lumen-line);height:var(--lumen-row-min-height);box-sizing:border-box} td.r,th.r{text-align:right}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}</style></head>
-<body class="lumen-page"><div class="wrap">
-<nav class="lumen-nav-drawer" style="padding:16px 12px;display:flex;flex-direction:column;gap:4px">
- <div class="lumen-title-large" style="padding:8px 16px 16px">Sample app</div>
- <div class="lumen-nav-item" aria-current="page">Overview</div><div class="lumen-nav-item">Activity <span class="lumen-badge" style="margin-left:auto">2</span></div><div class="lumen-nav-item">Reports</div><div class="lumen-nav-item">Settings</div>
-</nav>
-<main class="main">
- <div><div class="lumen-headline-medium">Overview</div><div class="lumen-body-medium" style="color:var(--lumen-ink-muted)">Synced 2:32 PM</div></div>
- <div class="grid">
-  <div class="lumen-card" style="padding:16px"><div class="lumen-label-medium" style="color:var(--lumen-ink-muted)">BALANCE</div><div class="lumen-numeric-hero">₹4,82,116<span style="font-size:.72em;color:var(--lumen-ink-muted)">.40</span></div><span class="lumen-gainloss" data-dir="up">▲ +₹248.00</span></div>
-  <div class="lumen-card" style="padding:16px"><div class="lumen-label-medium" style="color:var(--lumen-ink-muted)">TODAY</div><div class="lumen-numeric-hero">−1.31%</div><span class="lumen-gainloss" data-dir="down">▼ −₹6,410.00</span></div>
-  <div class="lumen-card" style="padding:16px;display:flex;flex-direction:column;gap:8px"><div class="lumen-label-medium" style="color:var(--lumen-ink-muted)">CHECKS</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="lumen-status" data-level="ok">5 OK</span><span class="lumen-status" data-level="check">Check</span><span class="lumen-status" data-level="action">Action</span><span class="lumen-status" data-level="neutral">Offline</span></div>
-   <span class="lumen-change" data-dir="up">↑ +7.4% <span style="color:var(--lumen-ink-muted);font-weight:400">price, 6 months</span></span></div>
- </div>
- <div class="lumen-card" style="overflow:hidden"><table class="lumen-table">
-  <tr><th>Item</th><th>Status</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Change</th></tr>
-  <tr><td class="lumen-cell lumen-title-small">Alpha</td><td class="lumen-cell"><span class="lumen-status" data-level="ok">OK</span></td><td class="lumen-cell r lumen-numeric">12</td><td class="lumen-cell r lumen-numeric">₹1,767.00</td><td class="lumen-cell r"><span class="lumen-gainloss" data-dir="down">▼ −₹881.40</span></td></tr>
-  <tr><td class="lumen-cell lumen-title-small">Beta</td><td class="lumen-cell"><span class="lumen-status" data-level="check">Check</span></td><td class="lumen-cell r lumen-numeric">8</td><td class="lumen-cell r lumen-numeric">₹604.10</td><td class="lumen-cell r"><span class="lumen-gainloss" data-dir="up">▲ +₹312.00</span></td></tr>
-  <tr><td class="lumen-cell lumen-title-small">Gamma</td><td class="lumen-cell"><span class="lumen-status" data-level="neutral">Paused</span></td><td class="lumen-cell r lumen-numeric">70</td><td class="lumen-cell r lumen-numeric">₹163.40</td><td class="lumen-cell r"><span class="lumen-gainloss" data-dir="flat">→ 0.00</span></td></tr>
-  <tr><td class="lumen-cell lumen-title-small">Delta</td><td class="lumen-cell"><span class="lumen-status" data-level="action">Action</span></td><td class="lumen-cell r lumen-numeric">15</td><td class="lumen-cell r lumen-numeric">₹8,412.00</td><td class="lumen-cell r"><span class="lumen-gainloss" data-dir="up">▲ +₹62.30</span></td></tr>
- </table></div>
-</main></div></body></html>
+<!doctype html>
+<html lang="en" data-theme="light" data-motion="expressive">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lumen 2.4 — Living Motion Lab</title>
+  <link rel="stylesheet" href="lumen.css">
+  <link rel="stylesheet" href="lumen-components.css">
+  <style>
+    body { margin: 0; }
+    .wrap { display: flex; min-height: 100vh; }
+    .main { flex: 1; padding: 24px 32px; display: flex; flex-direction: column; gap: 16px; max-width: 1040px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn { border: 1px solid var(--lumen-outline); background: var(--lumen-surface-raised); color: var(--lumen-ink);
+      border-radius: var(--lumen-radius-full); padding: 6px 14px; font: 600 13px/20px var(--lumen-font-body); cursor: pointer; }
+    .btn[aria-pressed="true"] { background: var(--lumen-secondary-soft); color: var(--lumen-on-secondary-soft); border-color: var(--lumen-primary); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    th { text-align: left; color: var(--lumen-ink-muted); font: 600 12px/16px var(--lumen-font-body); letter-spacing: .4px;
+      padding: var(--lumen-row-padding-y) var(--lumen-cell-padding); border-bottom: 1px solid var(--lumen-line); }
+    td.r, th.r { text-align: right; }
+    svg.chart { width: 100%; height: 84px; display: block; touch-action: none; cursor: crosshair; }
+  </style>
+</head>
+<body class="lumen-page">
+  <div class="wrap">
+    <nav id="nav" class="lumen-nav-drawer" style="padding:16px 12px;display:flex;flex-direction:column;gap:4px">
+      <div class="lumen-title-large" style="padding:8px 16px 16px">Lumen 2.4</div>
+      <div class="lumen-nav-item" aria-current="page">Motion Lab</div>
+      <div class="lumen-nav-item">Activity <span class="lumen-badge" style="margin-left:auto">2</span></div>
+      <div class="lumen-nav-item">Reports</div>
+      <div class="lumen-nav-item">Settings</div>
+    </nav>
+    <main class="main">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+        <div>
+          <div class="lumen-headline-medium">Living Motion Lab</div>
+          <div class="lumen-body-medium" style="color:var(--lumen-ink-muted);display:flex;align-items:center;gap:8px;margin-top:4px">
+            <span class="lumen-live-dot" aria-hidden="true"></span> Live feed connected · Synced 2:32 PM
+          </div>
+        </div>
+        <div class="toolbar" role="group" aria-label="Lab controls">
+          <button class="btn" data-set-motion="expressive" aria-pressed="true">Expressive</button>
+          <button class="btn" data-set-motion="focused" aria-pressed="false">Focused</button>
+          <button class="btn" data-set-motion="reduced" aria-pressed="false">Reduced</button>
+          <button class="btn" id="themeBtn" aria-pressed="false">Dark</button>
+          <button class="btn" id="densityBtn" aria-pressed="false">Compact</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="lumen-card lumen-ambient-surface lumen-shared-card" style="padding:16px;grid-column:span 2">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="lumen-label-medium" style="color:var(--lumen-ink-muted)" id="scrubLabel">BASKET INDEX (DRAG TO SCRUB)</div>
+            <div class="toolbar">
+              <button class="btn" data-tf="3m" aria-pressed="false">3M</button>
+              <button class="btn" data-tf="6m" aria-pressed="true">6M</button>
+              <button class="btn" data-tf="1y" aria-pressed="false">1Y</button>
+            </div>
+          </div>
+          <div class="lumen-numeric-hero" id="heroVal" style="margin:6px 0">₹48,200<span style="font-size:.72em;color:var(--lumen-ink-muted)">.00</span></div>
+          <svg id="chart" class="chart" viewBox="0 0 420 84" aria-label="Interactive trend chart"></svg>
+        </div>
+        <div class="lumen-card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+          <div class="lumen-label-medium" style="color:var(--lumen-ink-muted)">STATUS & CHANGES</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="lumen-status" data-level="ok">5 OK</span>
+            <span class="lumen-status" data-level="check">Check</span>
+            <span class="lumen-status" data-level="action">Action</span>
+            <span class="lumen-status" data-level="neutral">Offline</span>
+          </div>
+          <span class="lumen-gainloss" data-dir="up">▲ +₹248.00</span>
+          <span class="lumen-change" data-dir="up">↑ +7.4% <span style="color:var(--lumen-ink-muted);font-weight:400">price, 6 months</span></span>
+        </div>
+      </div>
+
+      <div class="lumen-card" style="overflow:hidden">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--lumen-line);display:flex;justify-content:space-between;align-items:center">
+          <span class="lumen-title-small">FLIP Reorderable List</span>
+          <button class="btn" id="sortBtn">Reverse order (FLIP)</button>
+        </div>
+        <div id="flipList">
+          <div class="lumen-row"><span class="lumen-title-small" style="flex:1">Alpha Basket</span><span class="lumen-status" data-level="ok">OK</span><span class="lumen-numeric" style="min-width:92px;text-align:right">₹1,767.00</span></div>
+          <div class="lumen-row"><span class="lumen-title-small" style="flex:1">Beta Basket</span><span class="lumen-status" data-level="check">Check</span><span class="lumen-numeric" style="min-width:92px;text-align:right">₹604.10</span></div>
+          <div class="lumen-row"><span class="lumen-title-small" style="flex:1">Gamma Basket</span><span class="lumen-status" data-level="neutral">Paused</span><span class="lumen-numeric" style="min-width:92px;text-align:right">₹163.40</span></div>
+          <div class="lumen-row"><span class="lumen-title-small" style="flex:1">Delta Basket</span><span class="lumen-status" data-level="action">Action</span><span class="lumen-numeric" style="min-width:92px;text-align:right">₹8,412.00</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="lumen-motion.js"></script>
+  <script>
+    const html = document.documentElement;
+    LumenMotion.bindSpecularCards(".lumen-card");
+    const nav = document.getElementById("nav");
+    LumenMotion.bindLiquidNav(nav);
+    nav.querySelectorAll(".lumen-nav-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        nav.querySelectorAll(".lumen-nav-item").forEach((n) => n.removeAttribute("aria-current"));
+        item.setAttribute("aria-current", "page");
+      });
+    });
+
+    document.querySelectorAll("[data-set-motion]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        html.setAttribute("data-motion", btn.dataset.setMotion);
+        document.querySelectorAll("[data-set-motion]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      });
+    });
+    document.getElementById("themeBtn").addEventListener("click", (e) => {
+      const dark = html.getAttribute("data-theme") !== "dark";
+      html.setAttribute("data-theme", dark ? "dark" : "light");
+      e.target.setAttribute("aria-pressed", String(dark));
+    });
+    document.getElementById("densityBtn").addEventListener("click", (e) => {
+      const compact = html.getAttribute("data-density") !== "compact";
+      if (compact) html.setAttribute("data-density", "compact"); else html.removeAttribute("data-density");
+      e.target.setAttribute("aria-pressed", String(compact));
+    });
+
+    const data = {
+      "3m": [41200, 43800, 45100, 44600, 46900],
+      "6m": [39800, 41100, 40500, 43200, 45400, 48200],
+      "1y": [36500, 38100, 37400, 39200, 41000, 40200, 42800, 44100, 43900, 45600, 46200, 48200],
+    };
+    let currentTf = "6m";
+    const heroVal = document.getElementById("heroVal");
+    const scrubLabel = document.getElementById("scrubLabel");
+    const fmt = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+    const chart = LumenMotion.bindMagneticChart(document.getElementById("chart"), data["6m"], (idx, val) => {
+      if (idx == null) {
+        scrubLabel.textContent = "BASKET INDEX (DRAG TO SCRUB)";
+        heroVal.textContent = fmt(data[currentTf][data[currentTf].length - 1]);
+      } else {
+        scrubLabel.textContent = "POINT " + (idx + 1) + " OF " + data[currentTf].length;
+        heroVal.textContent = fmt(val);
+      }
+    });
+    document.querySelectorAll("[data-tf]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentTf = btn.dataset.tf;
+        chart.update(data[currentTf]);
+        heroVal.textContent = fmt(data[currentTf][data[currentTf].length - 1]);
+        document.querySelectorAll("[data-tf]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      });
+    });
+
+    const flipContainer = document.getElementById("flipList");
+    document.getElementById("sortBtn").addEventListener("click", () => {
+      LumenMotion.flipList(flipContainer, () => {
+        Array.from(flipContainer.children).reverse().forEach((el) => flipContainer.appendChild(el));
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 package com.lumen.theme.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -33,15 +35,20 @@ import androidx.compose.ui.unit.dp
 import com.lumen.theme.LumenSpace
 import com.lumen.theme.LumenTheme
 import com.lumen.theme.motion.LumenMotion
+import com.lumen.theme.motion.LumenMotionTier
 import com.lumen.theme.motion.lumenPressScale
 
 enum class LumenButtonStyle { Filled, Tonal, Outlined, Text, Danger }
 
+/** Multi-stage CTA state (2.4 Living Motion): morphs smoothly from label to spinner to check. */
+enum class LumenButtonState { Idle, Loading, Done }
+
 /**
  * One button for every style. 48 dp, pill, labelLarge.
  *
- * loading = true: a spinner replaces the icon (or leads the label), the label stays, the button keeps
- * its width and ignores taps, and TalkBack announces "Busy". Use it for "Test & Continue", saves, etc.
+ * Pass [state] ([LumenButtonState.Idle], [LumenButtonState.Loading], [LumenButtonState.Done]) for
+ * multi-stage morphing CTAs, or use [loading] = true for backward-compatible busy buttons.
+ * Uses [Modifier.animateContentSize] with [LumenMotion.snappySpring] to transition smoothly.
  *
  * Note: in dark theme, Filled is jade #5FCBB4 — keep it for small, single primary actions. For large
  * or full-width actions in dark theme prefer Tonal, or LumenExtendedFab.
@@ -55,30 +62,50 @@ fun LumenButton(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     loading: Boolean = false,
+    state: LumenButtonState = if (loading) LumenButtonState.Loading else LumenButtonState.Idle,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val reduced = LumenTheme.motionTier == LumenMotionTier.Reduced
+    val isBusy = state == LumenButtonState.Loading
+    val isDone = state == LumenButtonState.Done
     val m = modifier
         .heightIn(min = LumenSpace.buttonHeight)
         .lumenPressScale(interaction, 0.97f)
-        .semantics { if (loading) stateDescription = "Busy" }
+        .animateContentSize(animationSpec = if (reduced) snap() else LumenMotion.snappySpring())
+        .semantics {
+            when (state) {
+                LumenButtonState.Loading -> stateDescription = "Busy"
+                LumenButtonState.Done -> stateDescription = "Done"
+                LumenButtonState.Idle -> Unit
+            }
+        }
     val padding = if (style == LumenButtonStyle.Text) ButtonDefaults.TextButtonContentPadding else ButtonDefaults.ContentPadding
-    val click = { if (!loading) onClick() }
+    val click = { if (!isBusy && !isDone) onClick() }
     val content: @Composable RowScope.() -> Unit = {
-        val showLead = icon != null || loading
+        val showLead = icon != null || isBusy || isDone
         if (showLead) {
             Box(Modifier.size(ButtonDefaults.IconSize), contentAlignment = Alignment.Center) {
                 AnimatedContent(
-                    targetState = loading,
+                    targetState = state,
                     transitionSpec = { fadeIn(tween(LumenMotion.Short)) togetherWith fadeOut(tween(LumenMotion.Short)) },
                     label = "buttonLead",
-                ) { busy ->
-                    if (busy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
-                    else if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                ) { s ->
+                    when (s) {
+                        LumenButtonState.Loading -> CircularProgressIndicator(
+                            Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = LocalContentColor.current,
+                        )
+                        LumenButtonState.Done -> LumenDoneCheck(done = true, modifier = Modifier.size(ButtonDefaults.IconSize)) {}
+                        LumenButtonState.Idle -> if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    }
                 }
             }
-            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            if (!isDone) Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge)
+        if (!isDone) {
+            Text(text, style = MaterialTheme.typography.labelLarge)
+        }
     }
     when (style) {
         LumenButtonStyle.Filled -> Button(click, m, enabled, contentPadding = padding, interactionSource = interaction, content = content)

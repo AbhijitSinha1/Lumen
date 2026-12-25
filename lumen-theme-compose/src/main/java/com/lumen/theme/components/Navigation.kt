@@ -2,6 +2,8 @@ package com.lumen.theme.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,16 +44,20 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lumen.theme.LumenTheme
 import com.lumen.theme.motion.LumenMotion
+import com.lumen.theme.motion.LumenMotionTier
 import com.lumen.theme.motion.motionOrSnap
 
 data class LumenNavItem(
@@ -98,23 +104,45 @@ private fun NavIcon(item: LumenNavItem, selected: Boolean) {
 }
 
 /**
- * Bottom navigation for 3–5 destinations. The selected pill slides between items on a gesture spring
- * (instant under reduced motion). Wrap tab content in LumenFadeThrough(selectedRoute) { … }.
+ * Bottom navigation for 3–5 destinations. In [LumenMotionTier.Expressive], the selected pill stretches
+ * elastically in the direction of travel using asymmetric leading (500f) and trailing (380f) spring
+ * stiffnesses; slides crisply in [LumenMotionTier.Focused]; switches instantly in [LumenMotionTier.Reduced].
  */
 @Composable
 fun LumenBottomNav(items: List<LumenNavItem>, selectedRoute: String, onSelect: (LumenNavItem) -> Unit) {
     val c = LumenTheme.colors
+    val tier = LumenTheme.motionTier
     Column(Modifier.background(c.surfaceRaised).windowInsetsPadding(WindowInsets.navigationBars)) {
         HorizontalDivider(color = c.line)
         BoxWithConstraints(Modifier.fillMaxWidth().height(80.dp)) {
-            val itemWidth = maxWidth / items.size
+            val itemWidth = maxWidth / items.size.coerceAtLeast(1)
             val index = items.indexOfFirst { it.route == selectedRoute }.coerceAtLeast(0)
-            val pillX by animateDpAsState(
-                targetValue = itemWidth * index + (itemWidth - 64.dp) / 2,
-                animationSpec = motionOrSnap(LumenMotion.gestureSpring()),
-                label = "navPill",
-            )
-            Box(Modifier.offset(x = pillX, y = 12.dp).size(64.dp, 32.dp).background(c.primarySoft, CircleShape))
+            var lastIndex by remember { mutableIntStateOf(index) }
+            val movingRight = index >= lastIndex
+            LaunchedEffect(index) { lastIndex = index }
+
+            val targetLeft = itemWidth * index + (itemWidth - 64.dp) / 2
+            val targetRight = targetLeft + 64.dp
+
+            val leadSpec = spring<Dp>(dampingRatio = 0.82f, stiffness = 500f)
+            val trailSpec = spring<Dp>(dampingRatio = 0.82f, stiffness = 380f)
+
+            val leftSpec = when (tier) {
+                LumenMotionTier.Reduced -> snap()
+                LumenMotionTier.Focused -> LumenMotion.snappySpring()
+                LumenMotionTier.Expressive -> if (movingRight) trailSpec else leadSpec
+            }
+            val rightSpec = when (tier) {
+                LumenMotionTier.Reduced -> snap()
+                LumenMotionTier.Focused -> LumenMotion.snappySpring()
+                LumenMotionTier.Expressive -> if (movingRight) leadSpec else trailSpec
+            }
+
+            val pillLeft by animateDpAsState(targetLeft, animationSpec = leftSpec, label = "navPillLeft")
+            val pillRight by animateDpAsState(targetRight, animationSpec = rightSpec, label = "navPillRight")
+            val pillWidth = (pillRight - pillLeft).coerceAtLeast(64.dp)
+
+            Box(Modifier.offset(x = pillLeft, y = 12.dp).size(pillWidth, 32.dp).background(c.primarySoft, CircleShape))
             Row(Modifier.fillMaxWidth().fillMaxHeight().selectableGroup()) {
                 items.forEach { item ->
                     val selected = item.route == selectedRoute

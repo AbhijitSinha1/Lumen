@@ -255,17 +255,46 @@ fun LumenListRow(
                     LumenSwipeKind.Positive -> c.onSuccessSoft to c.successSoft
                     LumenSwipeKind.Neutral -> c.onSecondarySoft to c.secondarySoft
                 }
+                val tier = LumenTheme.motionTier
                 val armed = state.targetValue != SwipeToDismissBoxValue.Settled
-                val reveal = (state.progress * 2.5f).coerceIn(0f, 1f)
-                val iconScale by animateFloatAsState(if (armed) 1.15f else 1f, LumenMotion.playfulSpring(), label = "swipeIcon")
-                Row(
-                    Modifier.fillMaxSize().background(bg.copy(alpha = reveal)).padding(horizontal = 24.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = if (dir == SwipeToDismissBoxValue.StartToEnd) Arrangement.Start else Arrangement.End,
-                ) {
-                    Icon(action.icon, contentDescription = null, tint = fg,
-                        modifier = Modifier.graphicsLayer { scaleX = iconScale; scaleY = iconScale; alpha = reveal })
-                    Text("  " + action.label, style = MaterialTheme.typography.labelLarge, color = fg.copy(alpha = reveal))
+                val frac = (state.progress * 2.5f).coerceIn(0f, 1f)
+                val targetScale = if (tier == com.lumen.theme.motion.LumenMotionTier.Reduced) 1f else if (armed) 1.15f else 0.85f + 0.2f * frac
+                val iconScale by animateFloatAsState(targetScale, LumenMotion.snappySpring(), label = "swipeIconScale")
+                val iconRot by animateFloatAsState(
+                    if (tier == com.lumen.theme.motion.LumenMotionTier.Expressive && armed) {
+                        if (dir == SwipeToDismissBoxValue.StartToEnd) 8f else -8f
+                    } else 0f,
+                    LumenMotion.snappySpring(),
+                    label = "swipeIconRot",
+                )
+                val bloom by animateFloatAsState(
+                    if (tier == com.lumen.theme.motion.LumenMotionTier.Expressive && armed) 1f else 0f,
+                    LumenMotion.spatialSpring(),
+                    label = "swipeBloom",
+                )
+                Box(Modifier.fillMaxSize()) {
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                        drawRect(bg.copy(alpha = frac * 0.72f))
+                        if (bloom > 0.01f) {
+                            val originX = if (dir == SwipeToDismissBoxValue.StartToEnd) 36.dp.toPx() else size.width - 36.dp.toPx()
+                            drawCircle(
+                                color = bg,
+                                radius = size.width * bloom,
+                                center = androidx.compose.ui.geometry.Offset(originX, size.height / 2f),
+                            )
+                        }
+                    }
+                    Row(
+                        Modifier.fillMaxSize().padding(horizontal = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = if (dir == SwipeToDismissBoxValue.StartToEnd) Arrangement.Start else Arrangement.End,
+                    ) {
+                        Icon(action.icon, contentDescription = null, tint = fg,
+                            modifier = Modifier.graphicsLayer {
+                                scaleX = iconScale; scaleY = iconScale; rotationZ = iconRot; alpha = frac
+                            })
+                        Text("  " + action.label, style = MaterialTheme.typography.labelLarge, color = fg.copy(alpha = frac))
+                    }
                 }
             }
         },

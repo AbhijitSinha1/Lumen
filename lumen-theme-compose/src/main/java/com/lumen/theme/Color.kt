@@ -63,6 +63,8 @@ data class LumenPalette(
     val neutralSoft: Color, // Neutral tile fill (matched to dark soft-tone lightness so unlabelled tiles stay distinct on raised cards)
     val onNeutralSoft: Color, // Foreground on neutral_soft (>=4.5:1 WCAG AA in both themes)
     val focusRing: Color, // Keyboard focus outline ring
+    val ambientGlowPrimary: Color, // Ambient hero primary radial wash (4–8% opacity, Expressive mode only)
+    val ambientGlowAccent: Color, // Ambient hero accent radial wash (4–8% opacity, Expressive mode only)
 )
 
 val LumenLightPalette = LumenPalette(
@@ -120,6 +122,8 @@ val LumenLightPalette = LumenPalette(
     neutralSoft = Color(0xFFEEECE5),
     onNeutralSoft = Color(0xFF48504C),
     focusRing = Color(0xFF0E6B5C),
+    ambientGlowPrimary = Color(0x120F766E),
+    ambientGlowAccent = Color(0x14E8A23B),
 )
 
 val LumenDarkPalette = LumenPalette(
@@ -177,6 +181,8 @@ val LumenDarkPalette = LumenPalette(
     neutralSoft = Color(0xFF2E3533),
     onNeutralSoft = Color(0xFFC2CAC6),
     focusRing = Color(0xFF5FCBB4),
+    ambientGlowPrimary = Color(0x142DD4BF),
+    ambientGlowAccent = Color(0x12F2B649),
 )
 
 internal val LocalLumenPalette = staticCompositionLocalOf { LumenLightPalette }

@@ -14,7 +14,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import com.lumen.theme.motion.LocalLumenMotionTier
 import com.lumen.theme.motion.LocalLumenReducedMotion
+import com.lumen.theme.motion.LumenMotionTier
 import com.lumen.theme.motion.rememberSystemReducedMotion
 
 private val LocalLumenElevation = staticCompositionLocalOf { lumenElevation(LumenLightPalette, false) }
@@ -34,17 +36,22 @@ enum class LumenDensity(val rowMinHeight: Dp, val rowPaddingY: Dp, val rowPaddin
 /**
  * Wrap every app's content in LumenTheme { ... }.
  * @param darkTheme follows the system by default.
- * @param reducedMotion follows the system "Remove animations" setting by default; components swap
- *   movement for cross-fades or instant changes when true.
+ * @param reducedMotion follows the system "Remove animations" setting by default; when true,
+ *   [motionTier] is unconditionally forced to [LumenMotionTier.Reduced].
+ * @param density layout density (Comfortable for touch, Compact for fine-pointer desktop views).
+ * @param motionTier motion expression level ([LumenMotionTier.Expressive] by default on Android).
  */
 @Composable
 fun LumenTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     reducedMotion: Boolean = rememberSystemReducedMotion(),
     density: LumenDensity = LumenDensity.Comfortable,
+    motionTier: LumenMotionTier = LumenMotionTier.Expressive,
     content: @Composable () -> Unit,
 ) {
     val palette = if (darkTheme) LumenDarkPalette else LumenLightPalette
+    val effectiveTier = if (reducedMotion) LumenMotionTier.Reduced else motionTier
+    val effectiveReduced = effectiveTier == LumenMotionTier.Reduced
 
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -62,7 +69,8 @@ fun LumenTheme(
         LocalLumenPalette provides palette,
         LocalLumenElevation provides lumenElevation(palette, darkTheme),
         LocalLumenNumeric provides LumenNumeric,
-        LocalLumenReducedMotion provides reducedMotion,
+        LocalLumenReducedMotion provides effectiveReduced,
+        LocalLumenMotionTier provides effectiveTier,
         LocalLumenDark provides darkTheme,
         LocalLumenDensity provides density,
     ) {
@@ -89,6 +97,9 @@ object LumenTheme {
 
     val reducedMotion: Boolean
         @Composable @ReadOnlyComposable get() = LocalLumenReducedMotion.current
+
+    val motionTier: LumenMotionTier
+        @Composable @ReadOnlyComposable get() = LocalLumenMotionTier.current
 
     val isDark: Boolean
         @Composable @ReadOnlyComposable get() = LocalLumenDark.current

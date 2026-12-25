@@ -8,6 +8,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,24 +25,27 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Label
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Inbox
-import androidx.compose.material.icons.automirrored.rounded.Label
+import androidx.compose.material.icons.rounded.LocalTaxi
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.ShoppingBasket
-import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material.icons.rounded.LocalTaxi
-import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -60,6 +66,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
@@ -72,9 +79,15 @@ import com.lumen.theme.LumenSpace
 import com.lumen.theme.LumenTheme
 import com.lumen.theme.components.*
 import com.lumen.theme.motion.LumenFadeThrough
+import com.lumen.theme.motion.LumenMotion
+import com.lumen.theme.motion.LumenMotionTier
 import com.lumen.theme.motion.LumenSharedAxisX
+import com.lumen.theme.motion.LumenSharedContainer
+import com.lumen.theme.motion.LumenSharedContent
+import com.lumen.theme.motion.lumenAmbientGlow
 import com.lumen.theme.motion.lumenEnter
 import com.lumen.theme.motion.lumenNewHighlight
+import com.lumen.theme.motion.lumenSharedBounds
 import com.lumen.theme.motion.lumenSwipeBetween
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -84,19 +97,31 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { LumenTheme { CatalogApp() } }
+        setContent {
+            var dark by remember { mutableStateOf(false) }
+            var tier by remember { mutableStateOf(LumenMotionTier.Expressive) }
+            LumenTheme(darkTheme = dark, reducedMotion = tier == LumenMotionTier.Reduced, motionTier = tier) {
+                CatalogApp(dark = dark, onDark = { dark = it }, tier = tier, onTier = { tier = it })
+            }
+        }
     }
 }
 
 private val tabs = listOf(
+    LumenNavItem("lab", "Motion Lab", Icons.Outlined.AutoAwesome, Icons.Rounded.AutoAwesome),
     LumenNavItem("components", "Components", Icons.Outlined.Palette, Icons.Rounded.Palette),
     LumenNavItem("list", "List demo", Icons.Outlined.Inbox, Icons.Rounded.Inbox, badgeCount = 2),
     LumenNavItem("empty", "Empty", Icons.Outlined.Category, Icons.Rounded.Category),
 )
 
 @Composable
-fun CatalogApp() {
-    var route by remember { mutableStateOf("components") }
+fun CatalogApp(
+    dark: Boolean,
+    onDark: (Boolean) -> Unit,
+    tier: LumenMotionTier,
+    onTier: (LumenMotionTier) -> Unit,
+) {
+    var route by remember { mutableStateOf("lab") }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     Row(Modifier.fillMaxSize()) {
         if (wide) LumenNavRail(tabs, route, { route = it.route })
@@ -104,6 +129,7 @@ fun CatalogApp() {
             Box(Modifier.weight(1f)) {
                 LumenFadeThrough(route) { r ->
                     when (r) {
+                        "lab" -> LivingMotionLabScreen(dark, onDark, tier, onTier)
                         "components" -> ComponentsScreen()
                         "list" -> ListDemoScreen()
                         else -> EmptyScreen()
@@ -111,6 +137,216 @@ fun CatalogApp() {
                 }
             }
             if (!wide) LumenBottomNav(tabs, route) { route = it.route }
+        }
+    }
+}
+
+/* ───────────────────────── Living Motion Lab (Lumen 2.4) ───────────────────────── */
+
+private data class LabCard(val id: String, val title: String, val category: String, val tone: LumenTone, val paise: Long)
+
+@Composable
+private fun LivingMotionLabScreen(
+    dark: Boolean,
+    onDark: (Boolean) -> Unit,
+    tier: LumenMotionTier,
+    onTier: (LumenMotionTier) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val scroll = rememberScrollState()
+    var refreshing by remember { mutableStateOf(false) }
+    var timeframe by remember { mutableStateOf("6M") }
+    val series = when (timeframe) {
+        "3M" -> listOf(41200f, 43800f, 45100f, 44600f, 46900f)
+        "1Y" -> listOf(36500f, 38100f, 37400f, 39200f, 41000f, 40200f, 42800f, 44100f, 43900f, 45600f, 46200f, 48200f)
+        else -> listOf(39800f, 41100f, 40500f, 43200f, 45400f, 48200f)
+    }
+    var scrubIdx by remember(timeframe) { mutableStateOf<Int?>(null) }
+    val headlinePaise = ((scrubIdx?.let { series.getOrNull(it) } ?: series.last()) * 100f).toLong()
+
+    var filter by remember { mutableStateOf("All") }
+    val allCards = remember {
+        listOf(
+            LabCard("g1", "Green Leaf Market", "Groceries", LumenTone.Olive, 184000),
+            LabCard("r1", "City Cab", "Transport", LumenTone.Sky, 92000),
+            LabCard("h1", "Maple Residency", "Housing", LumenTone.Slate, 2200000),
+            LabCard("f1", "Corner Kitchen", "Dining", LumenTone.Plum, 134500),
+        )
+    }
+    val visibleCards = remember(filter) {
+        if (filter == "All") allCards else allCards.filter { it.category == filter }
+    }
+    var expandedCard by remember { mutableStateOf<LabCard?>(null) }
+
+    var ctaState by remember { mutableStateOf(LumenButtonState.Idle) }
+    var stackRemaining by remember { mutableIntStateOf(2) }
+    var celebrate by remember { mutableStateOf(false) }
+    var stackReset by remember { mutableIntStateOf(0) }
+
+    Scaffold(topBar = { LumenTopBar("Living Motion Lab") }, containerColor = LumenTheme.colors.surface) { pad ->
+        Box(Modifier.padding(pad).fillMaxSize()) {
+            LumenPullToRefresh(
+                refreshing = refreshing,
+                onRefresh = {
+                    scope.launch {
+                        refreshing = true
+                        delay(1100)
+                        refreshing = false
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                LumenMaxWidth {
+                    Column(
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(scroll)
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        // 1. Live Tier & Theme Switcher
+                        Text("1. Motion tier & theme", style = MaterialTheme.typography.titleMedium)
+                        LumenSegmented(LumenMotionTier.entries, tier, onTier, { it.name }, Modifier.fillMaxWidth())
+                        LumenSegmented(listOf(false, true), dark, onDark, { if (it) "Dark" else "Light" }, Modifier.fillMaxWidth())
+
+                        // 2. Ambient Hero + Magnetic Fluid Chart wired to LumenRollingAmount
+                        Text("2. Ambient hero & magnetic fluid chart", style = MaterialTheme.typography.titleMedium)
+                        val e = LumenTheme.elevation.level1
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(e.color)
+                                .lumenAmbientGlow(scrollFraction = { (scroll.value / 600f).coerceIn(0f, 1f) })
+                                .then(if (e.border != null) Modifier.border(e.border, RoundedCornerShape(16.dp)) else Modifier)
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text(
+                                if (scrubIdx != null) "Point ${scrubIdx!! + 1} of ${series.size}" else "Monthly basket (drag chart to scrub)",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = LumenTheme.colors.inkMuted,
+                            )
+                            LumenRollingAmount(headlinePaise)
+                            LumenFluidChart(
+                                points = series,
+                                showDots = true,
+                                livePulse = true,
+                                height = 84.dp,
+                                description = "Interactive monthly basket trend",
+                                onScrub = { scrubIdx = it },
+                            )
+                            LumenSegmented(listOf("3M", "6M", "1Y"), timeframe, { timeframe = it }, { it }, Modifier.fillMaxWidth())
+                        }
+
+                        // 3. Shared-Element Container & Filterable List
+                        Text("3. Shared-element card morph & filter", style = MaterialTheme.typography.titleMedium)
+                        LumenChoiceChips(
+                            listOf("All", "Groceries", "Transport", "Housing", "Dining"),
+                            setOf(filter),
+                            { filter = it },
+                            { it },
+                        )
+                        LumenSharedContainer {
+                            LumenSharedContent(expandedCard) { card ->
+                                if (card == null) {
+                                    LumenListGroup(Modifier.padding(horizontal = 0.dp)) {
+                                        visibleCards.forEachIndexed { idx, item ->
+                                            if (idx > 0) LumenRowDivider()
+                                            LumenListRow(
+                                                headline = item.title,
+                                                supporting = item.category,
+                                                modifier = Modifier.lumenSharedBounds("card_${item.id}"),
+                                                leading = { LumenTile(tone = item.tone, monogram = monogramOf(item.title)) },
+                                                trailing = { LumenAmount(item.paise) },
+                                                onClick = { expandedCard = item },
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    Column(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .lumenSharedBounds("card_${card.id}")
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .background(LumenTheme.colors.surfaceOverlay)
+                                            .border(1.dp, LumenTheme.colors.line, RoundedCornerShape(16.dp))
+                                            .clickable { expandedCard = null }
+                                            .padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                            LumenTile(tone = card.tone, monogram = monogramOf(card.title))
+                                            Column(Modifier.weight(1f)) {
+                                                Text(card.title, style = MaterialTheme.typography.titleMedium)
+                                                Text(card.category, style = MaterialTheme.typography.bodySmall, color = LumenTheme.colors.inkMuted)
+                                            }
+                                            LumenAmount(card.paise, style = LumenTheme.numeric.row)
+                                        }
+                                        Text("Expanded via LumenSharedContainer with spatialSpring(). Tap to collapse.", style = MaterialTheme.typography.bodySmall, color = LumenTheme.colors.inkMuted)
+                                        LumenButton("Close", { expandedCard = null }, style = LumenButtonStyle.Tonal)
+                                    }
+                                }
+                            }
+                        }
+
+                        // 4. Swipe Stack -> Sunrise Milestone Burst
+                        Text("4. Swipe stack & sunrise milestone burst", style = MaterialTheme.typography.titleMedium)
+                        if (stackRemaining > 0) {
+                            LumenQuestionCard(
+                                title = if (stackRemaining == 2) "Aarav M." else "Riverbend Services",
+                                context = "Monthly · ₹8,500 · swipe right to accept or left to skip",
+                                question = "Looks like household staff?",
+                                answers = listOf("Staff", "Rent", "Shop"),
+                                label = { it },
+                                suggested = "Staff",
+                                onAnswer = {
+                                    stackRemaining--
+                                    if (stackRemaining == 0) celebrate = true
+                                },
+                                onSkip = {
+                                    stackRemaining--
+                                    if (stackRemaining == 0) celebrate = true
+                                },
+                                resetKey = stackReset * 10 + stackRemaining,
+                                leading = { LumenTile(monogram = if (stackRemaining == 2) "AM" else "RS") },
+                            )
+                        } else {
+                            LumenEmptyState(
+                                title = "All caught up",
+                                message = "Queue zero triggers LumenCelebration in Expressive mode.",
+                                action = {
+                                    LumenButton("Replay stack", {
+                                        stackReset++
+                                        stackRemaining = 2
+                                    }, style = LumenButtonStyle.Tonal)
+                                },
+                            )
+                        }
+
+                        // 5. Multi-Stage Morphing CTA + Pull-to-Raise-Sun note
+                        Text("5. Multi-stage morphing CTA & Pull-to-Raise-Sun", style = MaterialTheme.typography.titleMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            LumenButton(
+                                text = "Save changes",
+                                state = ctaState,
+                                onClick = {
+                                    scope.launch {
+                                        ctaState = LumenButtonState.Loading
+                                        delay(900)
+                                        ctaState = LumenButtonState.Done
+                                        delay(900)
+                                        ctaState = LumenButtonState.Idle
+                                    }
+                                },
+                            )
+                            Text("Pull down from top to raise the sun", style = MaterialTheme.typography.bodySmall, color = LumenTheme.colors.inkMuted)
+                        }
+                        Spacer(Modifier.height(48.dp))
+                    }
+                }
+            }
+            LumenCelebration(visible = celebrate, onFinished = { celebrate = false })
         }
     }
 }
@@ -315,7 +551,7 @@ private fun ListDemoScreen() {
                         }
                         items(rows, key = { it.id }) { e ->
                             val index = entries.indexOf(e)
-                            Box(Modifier.animateItem().lumenEnter(index).padding(vertical = 3.dp)) {
+                            Box(Modifier.animateItem(placementSpec = LumenMotion.spatialSpring()).lumenEnter(index).padding(vertical = 3.dp)) {
                                 LumenListGroup {
                                     Box(Modifier.lumenNewHighlight(e.isNew, LumenTheme.colors.successSoft)) {
                                         LumenListRow(
@@ -375,4 +611,3 @@ private fun EmptyScreen() {
         }
     }
 }
-

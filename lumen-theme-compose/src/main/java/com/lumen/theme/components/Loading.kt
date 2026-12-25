@@ -117,19 +117,48 @@ fun LumenEmptyState(
     }
 }
 
-/** The brand mark as a drawing: soft tile, saffron sun rising once, two horizon lines. */
+/**
+ * The brand mark as a drawing: soft tile, saffron sun rising over two horizon lines.
+ * Pass [progress] (0f..1f) to drive the rise and ray spread directly from a gesture (e.g.
+ * Pull-to-Raise-Sun in [LumenPullToRefresh]); leave null to animate once on entry.
+ */
 @Composable
-fun LumenSunrise(modifier: Modifier = Modifier, sun: Color = LumenTheme.colors.attention) {
+fun LumenSunrise(
+    modifier: Modifier = Modifier,
+    sun: Color = LumenTheme.colors.attention,
+    progress: Float? = null,
+) {
     val c = LumenTheme.colors
     val reduced = LumenTheme.reducedMotion
     val rise = remember(reduced) { Animatable(if (reduced) 1f else 0f) }
-    LaunchedEffect(Unit) { rise.animateTo(1f, tween(LumenMotion.Splash, 150, LumenMotion.EmphasizedDecelerate)) }
+    if (progress == null) {
+        LaunchedEffect(Unit) { rise.animateTo(1f, tween(LumenMotion.Splash, 150, LumenMotion.EmphasizedDecelerate)) }
+    }
+    val p = (progress ?: rise.value).coerceIn(0f, 1.25f)
+    val clamped = p.coerceIn(0f, 1f)
     Canvas(modifier) { // decorative
         val u = size.minDimension / 96f
         drawRoundRect(c.primarySoft, cornerRadius = CornerRadius(16 * u))
         val horizonY = 54 * u
         clipRect(bottom = horizonY) {
-            val cy = horizonY + (1f - rise.value) * 22 * u
+            val cy = horizonY + (1f - clamped) * 22 * u
+            // Subtle rays fan out as pull progress passes 0.45 (Pull-to-Raise-Sun)
+            if (progress != null && clamped > 0.45f) {
+                val rayFrac = ((clamped - 0.45f) / 0.55f).coerceIn(0f, 1f)
+                val rayCount = 5
+                for (i in 0 until rayCount) {
+                    val angle = (-kotlin.math.PI * 0.85 + (i.toDouble() / (rayCount - 1)) * kotlin.math.PI * 0.70).toFloat()
+                    val inner = 23 * u
+                    val outer = inner + (7 * u) * rayFrac
+                    drawLine(
+                        color = sun.copy(alpha = 0.75f * rayFrac),
+                        start = Offset(48 * u + kotlin.math.cos(angle) * inner, cy + kotlin.math.sin(angle) * inner),
+                        end = Offset(48 * u + kotlin.math.cos(angle) * outer, cy + kotlin.math.sin(angle) * outer),
+                        strokeWidth = 2.5f * u,
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                    )
+                }
+            }
             drawCircle(sun, radius = 20 * u, center = Offset(48 * u, cy))
         }
         drawRoundRect(c.onPrimarySoft, topLeft = Offset(20 * u, 58 * u), size = Size(56 * u, 5 * u), cornerRadius = CornerRadius(2.5f * u))

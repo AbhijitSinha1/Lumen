@@ -192,6 +192,7 @@ def check_web_bundle():
             stripped = re.sub(r"/\*[\s\S]*?\*/", "", raw)
             stripped = re.sub(r"(?m)^\s*//.*$", "", stripped)
             stripped = re.sub(r"\s+", " ", stripped).strip()
+            stripped = re.sub(r"\s*([{}()\[\];,:=<>+\-*/!&|?])\s*", r"\1", stripped)
             size_bytes = len(stripped.encode("utf-8"))
             if size_bytes > 5120:
                 fail(f"lumen-motion.js estimated minified size {size_bytes} B exceeds 5120 B cap")

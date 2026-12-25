@@ -3,15 +3,33 @@
 package com.lumen.theme.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -25,19 +43,26 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lumen.theme.LumenTheme
 import com.lumen.theme.motion.LumenMotion
+import com.lumen.theme.motion.LumenMotionTier
 
 /* ───────────────────────── Choice chips ───────────────────────── */
 
@@ -75,27 +100,91 @@ fun <T> LumenChoiceChips(
     }
 }
 
-/* ───────────────────────── Segmented control ───────────────────────── */
+/* ───────────────────────── Liquid segmented control ───────────────────────── */
 
-/** Switch between 2–4 views of the same content: Month / Year, List / Grid. */
+/**
+ * Switch between 2–4 views of the same content: Month / Year, List / Grid.
+ * Uses an elastic liquid pill (asymmetric 500f / 380f leading/trailing springs) in
+ * [LumenMotionTier.Expressive], crisp [LumenMotion.snappySpring] in [LumenMotionTier.Focused],
+ * and instant selection in [LumenMotionTier.Reduced].
+ */
 @Composable
-fun <T> LumenSegmented(options: List<T>, selected: T, onSelect: (T) -> Unit, label: (T) -> String, modifier: Modifier = Modifier) {
+fun <T> LumenSegmented(
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: (T) -> String,
+    modifier: Modifier = Modifier,
+) {
+    if (options.isEmpty()) return
     val c = LumenTheme.colors
-    SingleChoiceSegmentedButtonRow(modifier) {
-        options.forEachIndexed { i, o ->
-            SegmentedButton(
-                selected = o == selected,
-                onClick = { onSelect(o) },
-                shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = c.secondarySoft,
-                    activeContentColor = c.onSecondarySoft,
-                    activeBorderColor = c.outline,
-                    inactiveBorderColor = c.outline,
-                    inactiveContentColor = c.ink,
-                ),
-                label = { Text(label(o), style = MaterialTheme.typography.labelLarge) },
-            )
+    val tier = LumenTheme.motionTier
+    val shape = RoundedCornerShape(999.dp)
+    val innerShape = RoundedCornerShape(999.dp)
+    val index = options.indexOf(selected).coerceAtLeast(0)
+    var lastIndex by remember { mutableIntStateOf(index) }
+    val movingRight = index >= lastIndex
+    LaunchedEffect(index) { lastIndex = index }
+
+    BoxWithConstraints(
+        modifier
+            .height(48.dp)
+            .clip(shape)
+            .background(c.surfaceRaised, shape)
+            .border(1.dp, c.outline, shape)
+            .padding(3.dp),
+    ) {
+        val segWidth = maxWidth / options.size
+        val targetLeft = segWidth * index
+        val targetRight = targetLeft + segWidth
+
+        val leadSpec = spring<Dp>(dampingRatio = 0.82f, stiffness = 500f)
+        val trailSpec = spring<Dp>(dampingRatio = 0.82f, stiffness = 380f)
+
+        val leftSpec = when (tier) {
+            LumenMotionTier.Reduced -> snap()
+            LumenMotionTier.Focused -> LumenMotion.snappySpring()
+            LumenMotionTier.Expressive -> if (movingRight) trailSpec else leadSpec
+        }
+        val rightSpec = when (tier) {
+            LumenMotionTier.Reduced -> snap()
+            LumenMotionTier.Focused -> LumenMotion.snappySpring()
+            LumenMotionTier.Expressive -> if (movingRight) leadSpec else trailSpec
+        }
+
+        val pillLeft by animateDpAsState(targetLeft, animationSpec = leftSpec, label = "segPillLeft")
+        val pillRight by animateDpAsState(targetRight, animationSpec = rightSpec, label = "segPillRight")
+        val pillWidth = (pillRight - pillLeft).coerceAtLeast(segWidth)
+
+        Box(
+            Modifier
+                .offset(x = pillLeft)
+                .width(pillWidth)
+                .fillMaxHeight()
+                .background(c.secondarySoft, innerShape),
+        )
+
+        Row(Modifier.fillMaxSize().selectableGroup()) {
+            options.forEach { o ->
+                val active = o == selected
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(innerShape)
+                        .selectable(selected = active, onClick = { onSelect(o) }, role = Role.Tab),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        label(o),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (active) c.onSecondarySoft else c.ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
+                }
+            }
         }
     }
 }
@@ -103,8 +192,8 @@ fun <T> LumenSegmented(options: List<T>, selected: T, onSelect: (T) -> Unit, lab
 /* ───────────────────────── Text field ───────────────────────── */
 
 /**
- * Outlined field with helper text, error text (replaces helper, announced by TalkBack) and an
- * optional clear button.
+ * Outlined field with helper text, error text (replaces helper, announced by TalkBack),
+ * optional clear button, leading icon, placeholder, and IME submit actions.
  */
 @Composable
 fun LumenTextField(

@@ -30,11 +30,20 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -42,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.lumen.theme.LumenTheme
 import com.lumen.theme.motion.LumenMotion
+import com.lumen.theme.motion.LumenMotionTier
 
 /* ───────────────────────── Bottom sheet ───────────────────────── */
 
@@ -127,8 +137,10 @@ fun LumenExtendedFab(text: String, icon: ImageVector, onClick: () -> Unit, expan
 /* ───────────────────────── Refresh and background progress ───────────────────────── */
 
 /**
- * Pull to refresh with the Lumen indicator. Long-running work after the pull (syncing, uploading)
- * reports through LumenProgressBanner under the top bar, not a block of text.
+ * Pull to refresh with the Lumen Pull-to-Raise-Sun indicator (2.4 Living Motion).
+ * In [LumenMotionTier.Expressive], dragging down lifts the sunrise mark and spreads its rays
+ * directly with [PullToRefreshState.distanceFraction]. Long-running work after the pull reports
+ * through [LumenProgressBanner] under the top bar, not a block of text.
  */
 @Composable
 fun LumenPullToRefresh(
@@ -137,7 +149,59 @@ fun LumenPullToRefresh(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = modifier, content = content)
+    val tier = LumenTheme.motionTier
+    val state = rememberPullToRefreshState()
+    PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = onRefresh,
+        modifier = modifier,
+        state = state,
+        indicator = {
+            if (tier == LumenMotionTier.Expressive) {
+                val frac = state.distanceFraction
+                if (refreshing || frac > 0.02f) {
+                    val pulse = if (refreshing) {
+                        val t = rememberInfiniteTransition(label = "sunRefresh")
+                        t.animateFloat(
+                            0.94f, 1.06f,
+                            infiniteRepeatable(tween(700), RepeatMode.Reverse),
+                            label = "sunScale",
+                        ).value
+                    } else 1f
+                    val visibleFrac = if (refreshing) 1f else frac.coerceIn(0f, 1.25f)
+                    Box(
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 12.dp)
+                            .graphicsLayer {
+                                translationY = (visibleFrac.coerceAtMost(1.2f) * 28.dp.toPx()) - 20.dp.toPx()
+                                scaleX = (0.75f + 0.25f * visibleFrac.coerceAtMost(1f)) * pulse
+                                scaleY = (0.75f + 0.25f * visibleFrac.coerceAtMost(1f)) * pulse
+                                alpha = (visibleFrac * 1.4f).coerceIn(0f, 1f)
+                                shadowElevation = 6.dp.toPx()
+                                shape = CircleShape
+                                clip = true
+                            }
+                            .size(44.dp)
+                            .background(LumenTheme.colors.surfaceOverlay, CircleShape)
+                            .padding(6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        LumenSunrise(Modifier.size(32.dp), progress = visibleFrac)
+                    }
+                }
+            } else {
+                PullToRefreshDefaults.Indicator(
+                    state = state,
+                    isRefreshing = refreshing,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    containerColor = LumenTheme.colors.surfaceOverlay,
+                    color = LumenTheme.colors.primary,
+                )
+            }
+        },
+        content = content,
+    )
 }
 
 /**

@@ -1,10 +1,44 @@
-/* Lumen 2.2 — web patterns. Load after lumen.css. Hand-written; uses only lumen.css variables.
- * These mirror the Compose components so web apps and Android apps share one brand. */
+/* Lumen 2.4 — web patterns & Living Motion. Load after lumen.css. Hand-written; uses only lumen.css variables.
+ * Mirrors Compose components so web apps and Android apps share one brand and motion language. */
 
 /* ── Surfaces ─────────────────────────────────────────────── */
 .lumen-page    { background: var(--lumen-surface); color: var(--lumen-ink); font-family: var(--lumen-font-body); }
-.lumen-card    { background: var(--lumen-surface-raised); border: 1px solid var(--lumen-line); border-radius: var(--lumen-radius-lg); box-shadow: var(--lumen-shadow-1); }
+.lumen-card    { background: var(--lumen-surface-raised); border: 1px solid var(--lumen-line); border-radius: var(--lumen-radius-lg); box-shadow: var(--lumen-shadow-1);
+  transition: border-color var(--lumen-dur-snappy) var(--lumen-spring-snappy), transform var(--lumen-dur-snappy) var(--lumen-spring-snappy); }
 .lumen-overlay { background: var(--lumen-surface-overlay); border-radius: var(--lumen-radius-xl); box-shadow: var(--lumen-shadow-3); }
+
+/* ── Living Motion: Ambient Hero Surface (Expressive only) ── */
+.lumen-ambient-surface {
+  background-image:
+    radial-gradient(circle at 18% 12%, var(--lumen-ambient-glow-primary), transparent 62%),
+    radial-gradient(circle at 86% 28%, var(--lumen-ambient-glow-accent), transparent 56%);
+}
+[data-motion="focused"] .lumen-ambient-surface,
+[data-motion="reduced"] .lumen-ambient-surface { background-image: none; }
+
+/* ── Living Motion: Specular Card Highlight (fine pointer + Expressive) ── */
+@media (pointer: fine) {
+  :root:not([data-motion="focused"]):not([data-motion="reduced"]) .lumen-card[data-specular="true"] {
+    position: relative;
+    background-image: radial-gradient(240px circle at var(--pointer-x, -999px) var(--pointer-y, -999px), var(--lumen-ambient-glow-primary), transparent 70%);
+  }
+  .lumen-card:hover { border-color: var(--lumen-outline); }
+}
+
+/* ── Living Motion: Live Connection Breathing Dot (Expressive & Focused) ── */
+@keyframes lumen-breath {
+  0%, 100% { box-shadow: 0 0 0 0 var(--lumen-primary-soft); opacity: 1; }
+  50% { box-shadow: 0 0 0 6px transparent; opacity: 0.72; }
+}
+.lumen-live-dot {
+  width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  background: var(--lumen-success);
+  animation: lumen-breath var(--lumen-ambient-breath) ease-in-out infinite;
+}
+
+/* ── Living Motion: View Transitions API Hook ─────────────── */
+.lumen-shared-card { view-transition-name: var(--lumen-vt-name, lumen-shared-card); }
+::view-transition-group(*) { animation-duration: var(--lumen-dur-spatial); animation-timing-function: var(--lumen-spring-spatial); }
 
 /* ── List rows and table cells (follow density) ───────────── */
 .lumen-row  { box-sizing: border-box; min-height: var(--lumen-row-min-height); padding: var(--lumen-row-padding-y) var(--lumen-row-padding-x); display: flex; align-items: center; gap: var(--lumen-space-3); }
@@ -26,8 +60,6 @@
 .lumen-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .8; }
 
 /* ── Change indicators: arrow + sign always present ───────── */
-/* Neutral quantity (a price you pay, a count):  <span class="lumen-change" data-dir="up">↑ +7.4%</span>
-   The user's own value (P&L, balance, score):    <span class="lumen-gainloss" data-dir="down">▼ −₹881.40</span> */
 .lumen-change, .lumen-gainloss { font-family: var(--lumen-font-numeric); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .lumen-change[data-dir="up"]     { color: var(--lumen-change-up); }
 .lumen-change[data-dir="down"]   { color: var(--lumen-change-down); }
@@ -42,9 +74,29 @@
 
 /* ── Navigation (widths shared with Android) ──────────────── */
 .lumen-nav-rail   { width: var(--lumen-nav-rail-width); background: var(--lumen-surface-raised); border-right: 1px solid var(--lumen-line); }
-.lumen-nav-drawer { width: var(--lumen-nav-drawer-width); background: var(--lumen-surface-raised); border-right: 1px solid var(--lumen-line); }
-.lumen-nav-item   { min-height: 48px; border-radius: var(--lumen-radius-full); color: var(--lumen-ink-muted); display: flex; align-items: center; gap: var(--lumen-space-3); padding: 0 var(--lumen-space-4); }
+.lumen-nav-drawer { width: var(--lumen-nav-drawer-width); background: var(--lumen-surface-raised); border-right: 1px solid var(--lumen-line); position: relative; }
+.lumen-nav-item   { min-height: 48px; border-radius: var(--lumen-radius-full); color: var(--lumen-ink-muted); display: flex; align-items: center; gap: var(--lumen-space-3); padding: 0 var(--lumen-space-4); position: relative; z-index: 1; cursor: pointer;
+  transition: color var(--lumen-dur-snappy) var(--lumen-spring-snappy), background-color var(--lumen-dur-snappy) var(--lumen-spring-snappy); }
 .lumen-nav-item[aria-current="page"] { background: var(--lumen-primary-soft); color: var(--lumen-on-primary-soft); font-weight: 600; }
+.lumen-nav-liquid .lumen-nav-item[aria-current="page"] { background: transparent; }
+.lumen-nav-pill   { position: absolute; border-radius: var(--lumen-radius-full); background: var(--lumen-primary-soft); pointer-events: none; z-index: 0; }
+
+/* ── Reduced-motion hard override ─────────────────────────── */
+[data-motion="reduced"] .lumen-live-dot,
+[data-motion="reduced"] .lumen-ambient-surface { animation: none !important; background-image: none !important; }
+[data-motion="reduced"] *, [data-motion="reduced"] *::before, [data-motion="reduced"] *::after {
+  animation-duration: 0ms !important;
+  transition-duration: 0ms !important;
+  transition-property: opacity !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lumen-live-dot, .lumen-ambient-surface { animation: none !important; background-image: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 120ms !important;
+    transition-property: opacity !important;
+  }
+}
 
 /* ── Focus ────────────────────────────────────────────────── */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--lumen-focus-ring); outline-offset: 2px; }

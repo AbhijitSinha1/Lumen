@@ -72,6 +72,22 @@ private fun FigurePreview() = Sample {
 
 @LumenPreviews
 @Composable
+private fun LivingMotionReducedPreview() = Sample {
+    com.lumen.theme.components.LumenSegmented(listOf("3M", "6M", "1Y"), "6M", {}, { it })
+    com.lumen.theme.components.LumenFluidChart(
+        points = listOf(100f, 102f, 101.5f, 104f, 106.2f),
+        showDots = true,
+        livePulse = true,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LumenButton("Save", {}, state = com.lumen.theme.components.LumenButtonState.Done)
+        com.lumen.theme.components.LumenStatusChip("5 OK", com.lumen.theme.components.LumenStatusLevel.Ok)
+        com.lumen.theme.components.LumenStatusChip("Offline", com.lumen.theme.components.LumenStatusLevel.Neutral)
+    }
+}
+
+@LumenPreviews
+@Composable
 private fun EmptyPreview() = Sample { LumenEmptyState("Nothing here yet", "Items you add show up here.") }
 
 @Composable

@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.4.0 — 2026-12-25
+
+**App changes required:** Optional (existing apps automatically receive upgraded spring physics and liquid navigation pills; new Living Motion components are opt-in)
+
+### Added
+- Motion expression tiers (`LumenMotionTier`: `Expressive`, `Focused`, `Reduced`) via `LumenTheme(motionTier = …)` on Android and `data-motion` on web, with OS reduced-motion unconditionally forcing `Reduced`.
+- Single-source spring presets (`snappy`, `spatial`, `expressive` with CSS `linear()` curves), cycle durations (`ambientBreathMs`, `celebrationBurstMs`), and ambient glow tokens (`ambient_glow_primary`, `ambient_glow_accent`) in `tokens/lumen.tokens.json`, generated across Kotlin (`LumenMotionTokens.kt`, `Color.kt`), Android XML, CSS, Tailwind v4, and flat JSON.
+- Android Living Motion components: `Modifier.lumenAmbientGlow`, `LumenSharedContainer` / `LumenSharedContent` / `Modifier.lumenSharedBounds`, `LumenFluidChart` (24-vertex curve morphing, magnetic haptic scrub, optional 3.2 s `livePulse`), `LumenCelebration` (900 ms geometric sunrise milestone burst), multi-stage `LumenButton(state = Idle | Loading | Done)`, and Pull-to-Raise-Sun in `LumenPullToRefresh`.
+- Web Living Motion runtime: `lumen-web/lumen-motion.js` (zero-dependency, < 4 KB minified: `bindSpecularCards`, `bindLiquidNav`, `flipList`, `bindMagneticChart`), plus CSS `.lumen-live-dot`, `.lumen-ambient-surface`, `.lumen-shared-card` View Transitions hooks, and hard reduced-motion overrides.
+- Interactive Living Motion Lab in both `:catalog` and `lumen-web/demo.html`, plus JVM unit tests (`FluidChartMathTest`) and 9-point CI verification gate.
+
+### Changed
+- Upgraded `LumenBottomNav` and `LumenSegmented` to asymmetric elastic liquid navigation pills (500f leading / 380f trailing stiffness in Expressive).
+- Upgraded `LumenListRow` and `LumenQuestionCard` swipe gestures with proportional icon scaling/rotation and clipped radial colour blooms at the commit threshold (strictly reversible with Undo).
+- Upgraded `lumenPressScale`, `lumenSwipeBetween`, `LumenSharedAxisX`, and `LumenFadeThrough` to interruptible 2.4 physics springs.
+- Updated README Brand rules for interruptible springs, live-connection pulses, subtle Expressive hero light, and motion tiers.
+
 ## 2.3.0 — 2026-12-25
 
 **App changes required:** None (drop-in upgrade from 2.2.0; retires PIT patches for `Numbers.kt`, `Insights.kt`, `Loading.kt`)

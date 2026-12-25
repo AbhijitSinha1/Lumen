@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -12,6 +13,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -21,9 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
@@ -32,28 +34,31 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.background
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /* ───────────── Fade-through: switching between unrelated screens (bottom-nav tabs) ───────────── */
 
-/** Old content fades out (90 ms), new content fades and scales in from 92 %. Instant under reduced motion. */
+/** Old content fades out, new content fades and scales in gently on a spatial spring. Cross-fade under Reduced. */
 @Composable
 fun <S> LumenFadeThrough(
     targetState: S,
     modifier: Modifier = Modifier,
     content: @Composable AnimatedContentScope.(S) -> Unit,
 ) {
-    val reduced = LumenThemeMotion.reduced()
+    val tier = LocalLumenMotionTier.current
     AnimatedContent(
         targetState = targetState,
         modifier = modifier,
         transitionSpec = {
-            if (reduced) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-            else (fadeIn(tween(210, 90, LumenMotion.EmphasizedDecelerate)) +
-                scaleIn(tween(210, 90, LumenMotion.EmphasizedDecelerate), initialScale = 0.92f)) togetherWith
-                fadeOut(tween(90, 0, LumenMotion.EmphasizedAccelerate))
+            when (tier) {
+                LumenMotionTier.Reduced -> fadeIn(tween(LumenMotion.Short)) togetherWith fadeOut(tween(LumenMotion.Short))
+                LumenMotionTier.Focused -> fadeIn(tween(160, 40, LumenMotion.EmphasizedDecelerate)) togetherWith
+                    fadeOut(tween(80, 0, LumenMotion.EmphasizedAccelerate))
+                LumenMotionTier.Expressive -> (fadeIn(tween(210, 60, LumenMotion.EmphasizedDecelerate)) +
+                    scaleIn(LumenMotion.spatialSpring(), initialScale = 0.94f)) togetherWith
+                    fadeOut(tween(90, 0, LumenMotion.EmphasizedAccelerate))
+            }
         },
         label = "fadeThrough",
         content = content,
@@ -64,7 +69,7 @@ fun <S> LumenFadeThrough(
 
 /**
  * @param forward true when moving to a later item (content enters from the right).
- * Under reduced motion it becomes a cross-fade.
+ * Uses interruptible spatial springs in Expressive/Focused; cross-fades in Reduced.
  */
 @Composable
 fun <S> LumenSharedAxisX(
@@ -87,10 +92,10 @@ fun <S> LumenSharedAxisX(
 private fun sharedAxisX(forward: Boolean, reduced: Boolean, distance: Int): ContentTransform {
     if (reduced) return fadeIn(tween(LumenMotion.Short)) togetherWith fadeOut(tween(LumenMotion.Short))
     val d = if (forward) distance else -distance
-    return (slideInHorizontally(tween(LumenMotion.Medium, 0, LumenMotion.EmphasizedDecelerate)) { d } +
-        fadeIn(tween(LumenMotion.Medium / 2, LumenMotion.Medium / 4))) togetherWith
-        (slideOutHorizontally(tween(LumenMotion.Medium, 0, LumenMotion.EmphasizedAccelerate)) { -d } +
-            fadeOut(tween(LumenMotion.Medium / 4)))
+    return (slideInHorizontally(LumenMotion.spatialSpring()) { d } +
+        fadeIn(tween(LumenMotion.Medium / 2, LumenMotion.Short / 2))) togetherWith
+        (slideOutHorizontally(LumenMotion.spatialSpring()) { -d } +
+            fadeOut(tween(LumenMotion.Short)))
 }
 
 /* ───────────── Swipe between ordered items ───────────── */
@@ -138,7 +143,7 @@ fun Modifier.lumenSwipeBetween(
                 val commit = allowed && (abs(offset.value) > threshold || abs(velocity) > 1500f)
                 if (commit) { if (goingNext) onNext() else onPrevious() }
                 crossed = false
-                if (reduced) offset.snapTo(0f) else offset.animateTo(0f, LumenMotion.gestureSpring())
+                if (reduced) offset.snapTo(0f) else offset.animateTo(0f, LumenMotion.spatialSpring())
             },
         )
 }
@@ -148,7 +153,7 @@ fun Modifier.lumenSwipeBetween(
 /** Apply to each item of an initial list: Modifier.lumenEnter(index). Plays once per composition. */
 fun Modifier.lumenEnter(index: Int): Modifier = composed {
     val reduced = LumenThemeMotion.reduced()
-    val progress = remember { Animatable(if (reduced) 1f else 0f) }
+    val progress = remember(reduced) { Animatable(if (reduced) 1f else 0f) }
     val rise = with(LocalDensity.current) { 8.dp.toPx() }
     LaunchedEffect(Unit) {
         if (!reduced) progress.animateTo(1f, LumenMotion.enter(LumenMotion.Medium, LumenMotion.staggerDelay(index)))
@@ -170,14 +175,14 @@ fun Modifier.lumenNewHighlight(isNew: Boolean, color: Color): Modifier = compose
     background(color.copy(alpha = color.alpha * alpha.value))
 }
 
-/* ───────────── Press feedback: scale to 0.98 while pressed ───────────── */
+/* ───────────── Press feedback: interruptible snappy spring scale ───────────── */
 
 fun Modifier.lumenPressScale(interactionSource: InteractionSource, pressedScale: Float = 0.98f): Modifier = composed {
     val pressed by interactionSource.collectIsPressedAsState()
     val reduced = LumenThemeMotion.reduced()
     val scale by animateFloatAsState(
         targetValue = if (pressed && !reduced) pressedScale else 1f,
-        animationSpec = tween(LumenMotion.Short, 0, LumenMotion.Standard),
+        animationSpec = if (reduced) snap() else LumenMotion.snappySpring(),
         label = "pressScale",
     )
     graphicsLayer { scaleX = scale; scaleY = scale }
@@ -185,6 +190,5 @@ fun Modifier.lumenPressScale(interactionSource: InteractionSource, pressedScale:
 
 /** Internal accessor so motion helpers don't depend on the theme object directly. */
 internal object LumenThemeMotion {
-    @Composable fun reduced(): Boolean = LocalLumenReducedMotion.current
+    @Composable fun reduced(): Boolean = LocalLumenReducedMotion.current || LocalLumenMotionTier.current == LumenMotionTier.Reduced
 }
-
