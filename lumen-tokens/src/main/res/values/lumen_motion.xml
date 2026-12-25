@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen motion tokens (ms). Mirrors com.lumen.theme.motion.LumenMotion. -->
+<resources>
+    <integer name="lumen_duration_short">120</integer>   <!-- press feedback, selection, small fades -->
+    <integer name="lumen_duration_medium">280</integer>  <!-- cards expanding, sheets, tab changes -->
+    <integer name="lumen_duration_long">450</integer>    <!-- full-screen and container transitions -->
+    <integer name="lumen_duration_number_roll">400</integer>
+    <integer name="lumen_duration_highlight">1500</integer> <!-- new-entry highlight fade -->
+    <integer name="lumen_duration_shimmer">1200</integer>
+    <integer name="lumen_duration_splash">600</integer>
+    <integer name="lumen_stagger_step">27</integer>      <!-- per item, first 8 items only -->
+    <integer name="lumen_stagger_max_items">8</integer>
+</resources>

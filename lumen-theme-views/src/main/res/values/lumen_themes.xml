@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme.Lumen for XML Views apps: colours, type, shapes, widget defaults and motion in one theme.
+     <application android:theme="@style/Theme.Lumen"> -->
+<resources>
+    <style name="Theme.Lumen" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Colour -->
+        <item name="colorPrimary">@color/lumen_primary</item>
+        <item name="colorOnPrimary">@color/lumen_on_primary</item>
+        <item name="colorPrimaryContainer">@color/lumen_primary_soft</item>
+        <item name="colorOnPrimaryContainer">@color/lumen_on_primary_soft</item>
+        <item name="colorSecondary">@color/lumen_secondary</item>
+        <item name="colorOnSecondary">@color/lumen_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/lumen_secondary_soft</item>
+        <item name="colorOnSecondaryContainer">@color/lumen_on_secondary_soft</item>
+        <item name="colorTertiary">@color/lumen_attention</item>
+        <item name="colorOnTertiary">@color/lumen_on_attention</item>
+        <item name="colorError">@color/lumen_danger</item>
+        <item name="colorOnError">@color/lumen_on_danger</item>
+        <item name="colorErrorContainer">@color/lumen_danger_soft</item>
+        <item name="colorOnErrorContainer">@color/lumen_on_danger_soft</item>
+        <item name="android:colorBackground">@color/lumen_surface</item>
+        <item name="colorOnBackground">@color/lumen_ink</item>
+        <item name="colorSurface">@color/lumen_surface</item>
+        <item name="colorOnSurface">@color/lumen_ink</item>
+        <item name="colorSurfaceVariant">@color/lumen_surface_sunken</item>
+        <item name="colorOnSurfaceVariant">@color/lumen_ink_muted</item>
+        <item name="colorSurfaceContainerLowest">@color/lumen_surface_raised</item>
+        <item name="colorSurfaceContainerLow">@color/lumen_surface_raised</item>
+        <item name="colorSurfaceContainer">@color/lumen_surface_raised</item>
+        <item name="colorSurfaceContainerHigh">@color/lumen_surface_overlay</item>
+        <item name="colorSurfaceContainerHighest">@color/lumen_surface_overlay</item>
+        <item name="colorOutline">@color/lumen_outline</item>
+        <item name="colorOutlineVariant">@color/lumen_line</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+
+        <!-- Type -->
+        <item name="fontFamily">@font/lumen_body</item>
+        <item name="android:fontFamily">@font/lumen_body</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Lumen.DisplaySmall</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Lumen.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Lumen.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Lumen.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Lumen.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Lumen.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Lumen.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Lumen.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Lumen.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Lumen.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Lumen.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Lumen.LabelSmall</item>
+
+        <!-- Shape -->
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Lumen.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Lumen.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Lumen.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Lumen.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Lumen.ExtraLarge</item>
+
+        <!-- Widgets -->
+        <item name="materialButtonStyle">@style/Widget.Lumen.Button</item>
+        <item name="materialCardViewStyle">@style/Widget.Lumen.Card</item>
+        <item name="chipStyle">@style/Widget.Lumen.Chip.Choice</item>
+        <item name="bottomNavigationStyle">@style/Widget.Lumen.BottomNavigation</item>
+        <item name="navigationRailStyle">@style/Widget.Lumen.NavigationRail</item>
+        <item name="appBarLayoutStyle">@style/Widget.Lumen.AppBarLayout</item>
+        <item name="toolbarStyle">@style/Widget.Lumen.Toolbar</item>
+        <item name="textInputStyle">@style/Widget.Lumen.TextInputLayout</item>
+        <item name="snackbarStyle">@style/Widget.Lumen.Snackbar</item>
+        <item name="snackbarButtonStyle">@style/Widget.Lumen.SnackbarButton</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Lumen.BottomSheetDialog</item>
+        <item name="extendedFloatingActionButtonStyle">@style/Widget.Lumen.ExtendedFab</item>
+        <item name="linearProgressIndicatorStyle">@style/Widget.Lumen.LinearProgress</item>
+        <item name="circularProgressIndicatorStyle">@style/Widget.Lumen.CircularProgress</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Lumen.Dialog</item>
+
+        <!-- Motion: Material's motion attributes mapped to Lumen tokens -->
+        <item name="motionDurationShort4">@integer/lumen_duration_short</item>
+        <item name="motionDurationMedium4">@integer/lumen_duration_medium</item>
+        <item name="motionDurationLong2">@integer/lumen_duration_long</item>
+        <item name="motionEasingEmphasizedDecelerateInterpolator">@interpolator/lumen_emphasized_decelerate</item>
+        <item name="motionEasingEmphasizedAccelerateInterpolator">@interpolator/lumen_emphasized_accelerate</item>
+        <item name="motionEasingStandardInterpolator">@interpolator/lumen_standard</item>
+    </style>
+
+    <!-- Splash hands off to Theme.Lumen in Views apps. -->
+    <style name="Theme.Lumen.Starting.Post" parent="Theme.Lumen" />
+</resources>

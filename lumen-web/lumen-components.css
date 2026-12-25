@@ -1,0 +1,50 @@
+/* Lumen 2.2 — web patterns. Load after lumen.css. Hand-written; uses only lumen.css variables.
+ * These mirror the Compose components so web apps and Android apps share one brand. */
+
+/* ── Surfaces ─────────────────────────────────────────────── */
+.lumen-page    { background: var(--lumen-surface); color: var(--lumen-ink); font-family: var(--lumen-font-body); }
+.lumen-card    { background: var(--lumen-surface-raised); border: 1px solid var(--lumen-line); border-radius: var(--lumen-radius-lg); box-shadow: var(--lumen-shadow-1); }
+.lumen-overlay { background: var(--lumen-surface-overlay); border-radius: var(--lumen-radius-xl); box-shadow: var(--lumen-shadow-3); }
+
+/* ── List rows and table cells (follow density) ───────────── */
+.lumen-row  { box-sizing: border-box; min-height: var(--lumen-row-min-height); padding: var(--lumen-row-padding-y) var(--lumen-row-padding-x); display: flex; align-items: center; gap: var(--lumen-space-3); }
+.lumen-row + .lumen-row { border-top: 1px solid var(--lumen-line); }
+.lumen-cell { box-sizing: border-box; height: var(--lumen-row-min-height); padding: var(--lumen-row-padding-y) var(--lumen-cell-padding); }
+.lumen-table { border-collapse: collapse; width: 100%; }
+.lumen-table .lumen-cell { border-bottom: 1px solid var(--lumen-line); }
+.lumen-control { min-height: var(--lumen-control-height); }
+@media (pointer: coarse) { .lumen-row, .lumen-control { min-height: max(var(--lumen-row-min-height), var(--lumen-touch-target)); } }
+
+/* ── Status chip: a state or verdict, never a category ────── */
+/* <span class="lumen-status" data-level="ok">5 OK</span>   levels: neutral | ok | check | action */
+.lumen-status { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: var(--lumen-radius-sm);
+  font: 600 12px/16px var(--lumen-font-body); letter-spacing: .3px; white-space: nowrap; }
+.lumen-status[data-level="neutral"] { background: var(--lumen-surface-sunken); color: var(--lumen-ink-muted); box-shadow: inset 0 0 0 1px var(--lumen-line); }
+.lumen-status[data-level="ok"]      { background: var(--lumen-success-strong); color: var(--lumen-on-success-strong); }
+.lumen-status[data-level="check"]   { background: var(--lumen-attention); color: var(--lumen-on-attention); }
+.lumen-status[data-level="action"]  { background: var(--lumen-danger); color: var(--lumen-on-danger); }
+.lumen-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .8; }
+
+/* ── Change indicators: arrow + sign always present ───────── */
+/* Neutral quantity (a price you pay, a count):  <span class="lumen-change" data-dir="up">↑ +7.4%</span>
+   The user's own value (P&L, balance, score):    <span class="lumen-gainloss" data-dir="down">▼ −₹881.40</span> */
+.lumen-change, .lumen-gainloss { font-family: var(--lumen-font-numeric); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.lumen-change[data-dir="up"]     { color: var(--lumen-change-up); }
+.lumen-change[data-dir="down"]   { color: var(--lumen-change-down); }
+.lumen-change[data-dir="flat"], .lumen-gainloss[data-dir="flat"] { color: var(--lumen-ink-muted); }
+.lumen-gainloss[data-dir="up"]   { color: var(--lumen-gain); }
+.lumen-gainloss[data-dir="down"] { color: var(--lumen-loss); }
+
+/* ── Attention ────────────────────────────────────────────── */
+.lumen-badge { min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--lumen-radius-full); background: var(--lumen-attention); color: var(--lumen-on-attention);
+  font: 600 11px/16px var(--lumen-font-body); text-align: center; display: inline-block; }
+.lumen-dot   { width: 6px; height: 6px; border-radius: 50%; background: var(--lumen-attention-ink); display: inline-block; }
+
+/* ── Navigation (widths shared with Android) ──────────────── */
+.lumen-nav-rail   { width: var(--lumen-nav-rail-width); background: var(--lumen-surface-raised); border-right: 1px solid var(--lumen-line); }
+.lumen-nav-drawer { width: var(--lumen-nav-drawer-width); background: var(--lumen-surface-raised); border-right: 1px solid var(--lumen-line); }
+.lumen-nav-item   { min-height: 48px; border-radius: var(--lumen-radius-full); color: var(--lumen-ink-muted); display: flex; align-items: center; gap: var(--lumen-space-3); padding: 0 var(--lumen-space-4); }
+.lumen-nav-item[aria-current="page"] { background: var(--lumen-primary-soft); color: var(--lumen-on-primary-soft); font-weight: 600; }
+
+/* ── Focus ────────────────────────────────────────────────── */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--lumen-focus-ring); outline-offset: 2px; }

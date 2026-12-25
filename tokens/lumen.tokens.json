@@ -1,0 +1,550 @@
+{
+ "name": "Lumen",
+ "version": "2.3.0",
+ "note": "Single source of truth. Run `python3 tools/generate.py` to regenerate Android XML, Kotlin, CSS, Tailwind and JSON outputs. Values like {success} are aliases. Colours are #RRGGBB or #RRGGBBAA (CSS order); the generator converts alpha for Android.",
+ "color": [
+  {
+   "name": "surface",
+   "light": "#F7F6F2",
+   "dark": "#111413",
+   "usage": "Screen background"
+  },
+  {
+   "name": "surface_raised",
+   "light": "#FFFFFF",
+   "dark": "#222826",
+   "usage": "Cards, bars, drawer (2.0: dark raised from #1A1E1C)"
+  },
+  {
+   "name": "surface_sunken",
+   "light": "#EEECE5",
+   "dark": "#0B0D0C",
+   "usage": "Fields, grouped backgrounds"
+  },
+  {
+   "name": "surface_overlay",
+   "light": "#FFFFFF",
+   "dark": "#2A302E",
+   "usage": "Dialogs, menus, sheets (above raised in dark)"
+  },
+  {
+   "name": "line",
+   "light": "#D2CEC3",
+   "dark": "#3D4542",
+   "usage": "Dividers and card borders (2.0: >=1.5:1 on raised)"
+  },
+  {
+   "name": "outline",
+   "light": "#7A817D",
+   "dark": "#899390",
+   "usage": "Control borders (>=3:1)"
+  },
+  {
+   "name": "ink",
+   "light": "#1A1F1D",
+   "dark": "#E7EAE8",
+   "usage": "Primary text"
+  },
+  {
+   "name": "ink_muted",
+   "light": "#575F5B",
+   "dark": "#A6AEAA",
+   "usage": "Secondary text, inactive icons"
+  },
+  {
+   "name": "ink_disabled",
+   "light": "#9AA19D",
+   "dark": "#5E6662",
+   "usage": "Disabled only"
+  },
+  {
+   "name": "primary",
+   "light": "#0E6B5C",
+   "dark": "#5FCBB4",
+   "usage": "Jade. Accents; large fills light theme only"
+  },
+  {
+   "name": "on_primary",
+   "light": "#FFFFFF",
+   "dark": "#00382F",
+   "usage": "On primary"
+  },
+  {
+   "name": "primary_soft",
+   "light": "#C4E3DA",
+   "dark": "#14403A",
+   "usage": "Selection, nav pill, large dark fills (2.0: light deepened)"
+  },
+  {
+   "name": "on_primary_soft",
+   "light": "#063F36",
+   "dark": "#B9ECE0",
+   "usage": "On primary_soft"
+  },
+  {
+   "name": "secondary",
+   "light": "#4F5F5A",
+   "dark": "#B4C8C1",
+   "usage": "Sage slate (2.0: own tone, was saffron)"
+  },
+  {
+   "name": "on_secondary",
+   "light": "#FFFFFF",
+   "dark": "#1D2A26",
+   "usage": "On secondary"
+  },
+  {
+   "name": "secondary_soft",
+   "light": "#E2E7E4",
+   "dark": "#33403C",
+   "usage": "Tonal buttons, filter chips"
+  },
+  {
+   "name": "on_secondary_soft",
+   "light": "#1D2A26",
+   "dark": "#D0E5DD",
+   "usage": "On secondary_soft"
+  },
+  {
+   "name": "attention",
+   "light": "#E9A23B",
+   "dark": "#F3BB63",
+   "usage": "Saffron: needs your attention. Badges/graphics only, never text"
+  },
+  {
+   "name": "on_attention",
+   "light": "#2A1D05",
+   "dark": "#2A1D05",
+   "usage": "Text on attention fill"
+  },
+  {
+   "name": "attention_ink",
+   "light": "#8A5A00",
+   "dark": "#F3BB63",
+   "usage": "Warning/attention text"
+  },
+  {
+   "name": "danger",
+   "light": "#B3261E",
+   "dark": "#F2B8B5",
+   "usage": "Destructive, errors"
+  },
+  {
+   "name": "on_danger",
+   "light": "#FFFFFF",
+   "dark": "#601410",
+   "usage": "On danger"
+  },
+  {
+   "name": "danger_soft",
+   "light": "#F9DEDC",
+   "dark": "#5C1B17",
+   "usage": "Swipe-to-remove reveal, error containers"
+  },
+  {
+   "name": "on_danger_soft",
+   "light": "#410E0B",
+   "dark": "#F9DEDC",
+   "usage": "On danger_soft"
+  },
+  {
+   "name": "success",
+   "light": "#2C7A3B",
+   "dark": "#8FD69A",
+   "usage": "Success, credits (always with a + sign)"
+  },
+  {
+   "name": "success_soft",
+   "light": "#D6EDD9",
+   "dark": "#1E3B24",
+   "usage": "New-entry highlight, label reveal"
+  },
+  {
+   "name": "on_success_soft",
+   "light": "#0C3A16",
+   "dark": "#C9EFCF",
+   "usage": "On success_soft"
+  },
+  {
+   "name": "success_strong",
+   "light": "#2C7A3B",
+   "dark": "#8FD69A",
+   "usage": "Strong success fill (status chips like '5 OK'). Pair with on_success_strong."
+  },
+  {
+   "name": "on_success_strong",
+   "light": "#FFFFFF",
+   "dark": "#0C3A16",
+   "usage": "Text on success_strong (5.3:1 light, 7.5:1 dark)."
+  },
+  {
+   "name": "scrim",
+   "light": "#10141266",
+   "dark": "#00000099",
+   "usage": "Behind dialogs/drawer"
+  },
+  {
+   "name": "splash_bg",
+   "light": "#0E6B5C",
+   "dark": "#111413",
+   "usage": "Splash background"
+  },
+  {
+   "name": "splash_icon_bg",
+   "light": "#0E6B5C",
+   "dark": "#14403A",
+   "usage": "Splash icon circle"
+  },
+  {
+   "name": "change_up",
+   "light": "#8C4A12",
+   "dark": "#F2B27A",
+   "usage": "A value went up (prices, counts). Calm warm, not danger; always with an up arrow and + sign"
+  },
+  {
+   "name": "change_down",
+   "light": "#1F6680",
+   "dark": "#8CC8DE",
+   "usage": "A value went down. Cool blue; always with a down arrow and - sign"
+  },
+  {
+   "name": "gain",
+   "light": "{success}",
+   "dark": "{success}",
+   "usage": "The user's own value went up (P&L, balance, score). Defaults to success; always with ▲ and +."
+  },
+  {
+   "name": "loss",
+   "light": "{danger}",
+   "dark": "{danger}",
+   "usage": "The user's own value went down. Defaults to danger; always with ▼ and −."
+  },
+  {
+   "name": "gain_soft",
+   "light": "{success_soft}",
+   "dark": "{success_soft}",
+   "usage": "Background behind a gain."
+  },
+  {
+   "name": "loss_soft",
+   "light": "{danger_soft}",
+   "dark": "{danger_soft}",
+   "usage": "Background behind a loss."
+  },
+  {
+   "name": "cat_jade",
+   "light": "#1A6B5B",
+   "dark": "#5FCBB4",
+   "usage": "Category/chart 1"
+  },
+  {
+   "name": "cat_indigo",
+   "light": "#4B5FB3",
+   "dark": "#9AA8F0",
+   "usage": "Category/chart 2"
+  },
+  {
+   "name": "cat_plum",
+   "light": "#94477E",
+   "dark": "#E08FC8",
+   "usage": "Category/chart 3"
+  },
+  {
+   "name": "cat_sky",
+   "light": "#22618A",
+   "dark": "#8CC4E8",
+   "usage": "Category/chart 4"
+  },
+  {
+   "name": "cat_olive",
+   "light": "#5A6420",
+   "dark": "#C3CC85",
+   "usage": "Category/chart 5"
+  },
+  {
+   "name": "cat_slate",
+   "light": "#55646B",
+   "dark": "#A9B8BF",
+   "usage": "Category/chart 6"
+  },
+  {
+   "name": "cat_jade_soft",
+   "light": "#D9EFE9",
+   "dark": "#1D3F38",
+   "usage": "Category tile 1"
+  },
+  {
+   "name": "cat_indigo_soft",
+   "light": "#E1E5F7",
+   "dark": "#2B3155",
+   "usage": "Category tile 2"
+  },
+  {
+   "name": "cat_plum_soft",
+   "light": "#F3E0EC",
+   "dark": "#472A3E",
+   "usage": "Category tile 3"
+  },
+  {
+   "name": "cat_sky_soft",
+   "light": "#DCEBF5",
+   "dark": "#1E3747",
+   "usage": "Category tile 4"
+  },
+  {
+   "name": "cat_olive_soft",
+   "light": "#EAEDD3",
+   "dark": "#353A1C",
+   "usage": "Category tile 5"
+  },
+  {
+   "name": "cat_slate_soft",
+   "light": "#E3E8EA",
+   "dark": "#2F383C",
+   "usage": "Category tile 6"
+  },
+  {
+   "name": "chart_grid",
+   "light": "#D2CEC366",
+   "dark": "#3D454266",
+   "usage": "Chart grid lines: line at 40 %. Axis labels use ink_muted; benchmarks ink_muted dashed."
+  },
+  {
+   "name": "neutral_soft",
+   "light": "#EEECE5",
+   "dark": "#2E3533",
+   "usage": "Neutral tile fill (matched to dark soft-tone lightness so unlabelled tiles stay distinct on raised cards)"
+  },
+  {
+   "name": "on_neutral_soft",
+   "light": "#48504C",
+   "dark": "#C2CAC6",
+   "usage": "Foreground on neutral_soft (>=4.5:1 WCAG AA in both themes)"
+  },
+  {
+   "name": "focus_ring",
+   "light": "{primary}",
+   "dark": "{primary}",
+   "usage": "Keyboard focus outline ring"
+  }
+ ],
+ "space": {
+  "1": 4,
+  "2": 8,
+  "3": 12,
+  "4": 16,
+  "6": 24,
+  "8": 32
+ },
+ "radius": {
+  "xs": 4,
+  "sm": 8,
+  "md": 12,
+  "lg": 16,
+  "xl": 28,
+  "full": 999
+ },
+ "size": {
+  "touch-target": 48,
+  "button-height": 48,
+  "top-bar-height": 64,
+  "bottom-nav-height": 80,
+  "nav-rail-width": 80,
+  "nav-drawer-width": 240,
+  "modal-drawer-width": 300,
+  "list-max-width": 720,
+  "fab-clearance": 88
+ },
+ "breakpoint": {
+  "medium": 600,
+  "expanded": 840,
+  "large": 1200
+ },
+ "density": {
+  "comfortable": {
+   "row-min-height": 64,
+   "row-padding-y": 12,
+   "row-padding-x": 16,
+   "control-height": 48,
+   "cell-padding": 16
+  },
+  "compact": {
+   "row-min-height": 40,
+   "row-padding-y": 6,
+   "row-padding-x": 12,
+   "control-height": 36,
+   "cell-padding": 12,
+   "note": "Only where the pointer is fine (mouse, trackpad). Touch targets never drop below 48."
+  }
+ },
+ "duration": {
+  "short": 120,
+  "medium": 280,
+  "long": 450,
+  "number-roll": 400,
+  "highlight": 1500,
+  "shimmer": 1200,
+  "splash": 600,
+  "stagger-step": 27
+ },
+ "easing": {
+  "emphasized-decelerate": [
+   0.05,
+   0.7,
+   0.1,
+   1.0
+  ],
+  "emphasized-accelerate": [
+   0.3,
+   0.0,
+   0.8,
+   0.15
+  ],
+  "standard": [
+   0.2,
+   0.0,
+   0.0,
+   1.0
+  ]
+ },
+ "font": {
+  "display": {
+   "family": "DM Sans",
+   "weights": [
+    600,
+    700
+   ],
+   "stack": "\"DM Sans\", Roboto, system-ui, sans-serif"
+  },
+  "body": {
+   "family": "Inter",
+   "weights": [
+    400,
+    500,
+    600,
+    700
+   ],
+   "stack": "Inter, Roboto, system-ui, sans-serif"
+  },
+  "numeric": {
+   "family": "Inter",
+   "feature": "tnum",
+   "note": "All figures. No monospace faces for numbers."
+  }
+ },
+ "type": {
+  "display-small": {
+   "family": "display",
+   "size": 36,
+   "line": 44,
+   "weight": 700,
+   "tracking": -0.5
+  },
+  "headline-medium": {
+   "family": "display",
+   "size": 28,
+   "line": 36,
+   "weight": 700
+  },
+  "headline-small": {
+   "family": "display",
+   "size": 24,
+   "line": 32,
+   "weight": 600
+  },
+  "title-large": {
+   "family": "display",
+   "size": 22,
+   "line": 28,
+   "weight": 600
+  },
+  "title-medium": {
+   "family": "body",
+   "size": 16,
+   "line": 24,
+   "weight": 600,
+   "tracking": 0.15
+  },
+  "title-small": {
+   "family": "body",
+   "size": 14,
+   "line": 20,
+   "weight": 600,
+   "tracking": 0.1
+  },
+  "body-large": {
+   "family": "body",
+   "size": 16,
+   "line": 24,
+   "weight": 400,
+   "tracking": 0.15
+  },
+  "body-medium": {
+   "family": "body",
+   "size": 14,
+   "line": 20,
+   "weight": 400,
+   "tracking": 0.25
+  },
+  "body-small": {
+   "family": "body",
+   "size": 12,
+   "line": 16,
+   "weight": 400,
+   "tracking": 0.4
+  },
+  "label-large": {
+   "family": "body",
+   "size": 14,
+   "line": 20,
+   "weight": 600,
+   "tracking": 0.1
+  },
+  "label-medium": {
+   "family": "body",
+   "size": 12,
+   "line": 16,
+   "weight": 600,
+   "tracking": 0.4
+  },
+  "label-small": {
+   "family": "body",
+   "size": 11,
+   "line": 16,
+   "weight": 500,
+   "tracking": 0.5
+  },
+  "numeric-hero": {
+   "family": "numeric",
+   "size": 34,
+   "line": 40,
+   "weight": 700,
+   "tracking": -0.5
+  },
+  "numeric-row": {
+   "family": "numeric",
+   "size": 16,
+   "line": 24,
+   "weight": 600
+  },
+  "numeric-small": {
+   "family": "numeric",
+   "size": 12,
+   "line": 16,
+   "weight": 500,
+   "tracking": 0.2
+  }
+ },
+ "shadow": {
+  "light": {
+   "1": "0 1px 2px rgba(16,20,18,.12), 0 1px 3px rgba(16,20,18,.08)",
+   "2": "0 2px 6px rgba(16,20,18,.12), 0 1px 2px rgba(16,20,18,.10)",
+   "3": "0 8px 24px rgba(16,20,18,.18), 0 2px 6px rgba(16,20,18,.10)"
+  },
+  "dark": {
+   "1": "none",
+   "2": "0 2px 6px rgba(0,0,0,.55)",
+   "3": "0 8px 24px rgba(0,0,0,.6)"
+  }
+ }
+}

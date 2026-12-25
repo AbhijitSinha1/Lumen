@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen text appearances for Views. Same scale as LumenTypography in Compose. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="TextAppearance.Lumen.Display" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/lumen_display</item>
+        <item name="android:fontFamily">@font/lumen_display</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.Lumen.DisplaySmall" parent="TextAppearance.Lumen.Display">
+        <item name="android:textSize">36sp</item>
+        <item name="lineHeight">44sp</item>
+        <item name="android:letterSpacing">-0.014</item>
+    </style>
+    <style name="TextAppearance.Lumen.HeadlineMedium" parent="TextAppearance.Lumen.Display">
+        <item name="android:textSize">28sp</item>
+        <item name="lineHeight">36sp</item>
+    </style>
+    <style name="TextAppearance.Lumen.HeadlineSmall" parent="TextAppearance.Lumen.Display">
+        <item name="android:textSize">24sp</item>
+        <item name="lineHeight">32sp</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+    </style>
+    <style name="TextAppearance.Lumen.TitleLarge" parent="TextAppearance.Lumen.Display">
+        <item name="android:textSize">22sp</item>
+        <item name="lineHeight">28sp</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+    </style>
+
+    <style name="TextAppearance.Lumen.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/lumen_body</item>
+        <item name="android:fontFamily">@font/lumen_body</item>
+    </style>
+    <style name="TextAppearance.Lumen.TitleMedium" parent="TextAppearance.Lumen.Body">
+        <item name="android:textSize">16sp</item>
+        <item name="lineHeight">24sp</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+    </style>
+    <style name="TextAppearance.Lumen.TitleSmall" parent="TextAppearance.Lumen.TitleMedium">
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+    </style>
+    <style name="TextAppearance.Lumen.BodyLarge" parent="TextAppearance.Lumen.Body">
+        <item name="android:textSize">16sp</item>
+        <item name="lineHeight">24sp</item>
+    </style>
+    <style name="TextAppearance.Lumen.BodyMedium" parent="TextAppearance.Lumen.Body">
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+    </style>
+    <style name="TextAppearance.Lumen.BodySmall" parent="TextAppearance.Lumen.Body">
+        <item name="android:textSize">12sp</item>
+        <item name="lineHeight">16sp</item>
+    </style>
+    <style name="TextAppearance.Lumen.LabelLarge" parent="TextAppearance.Lumen.TitleSmall" />
+    <style name="TextAppearance.Lumen.LabelMedium" parent="TextAppearance.Lumen.TitleMedium">
+        <item name="android:textSize">12sp</item>
+        <item name="lineHeight">16sp</item>
+        <item name="android:letterSpacing">0.033</item>
+    </style>
+    <style name="TextAppearance.Lumen.LabelSmall" parent="TextAppearance.Lumen.Body">
+        <item name="android:textSize">11sp</item>
+        <item name="lineHeight">16sp</item>
+        <item name="android:letterSpacing">0.045</item>
+        <item name="android:textFontWeight" tools:targetApi="28">500</item>
+    </style>
+
+    <!-- Numeric: tabular figures so digits line up. Totals, counts, prices, durations. -->
+    <style name="TextAppearance.Lumen.Numeric.Hero" parent="TextAppearance.Lumen.Body">
+        <item name="android:textSize">34sp</item>
+        <item name="lineHeight">40sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:letterSpacing">-0.015</item>
+    </style>
+    <style name="TextAppearance.Lumen.Numeric.Row" parent="TextAppearance.Lumen.TitleMedium">
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+    <style name="TextAppearance.Lumen.Numeric.Small" parent="TextAppearance.Lumen.LabelSmall">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+</resources>

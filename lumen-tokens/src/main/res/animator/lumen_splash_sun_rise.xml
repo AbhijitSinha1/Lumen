@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sun rises 22dp from behind the horizon line, emphasised decelerate, 600 ms. -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:propertyName="translateY"
+    android:valueFrom="23"
+    android:valueTo="1"
+    android:valueType="floatType"
+    android:duration="@integer/lumen_duration_splash"
+    android:interpolator="@interpolator/lumen_emphasized_decelerate" />

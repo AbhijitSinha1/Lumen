@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen widget styles for Material Components (Views). Theme.Lumen applies the defaults;
+     the variants (Tonal, Outlined, Text, Danger) are set per view with style="@style/…". -->
+<resources>
+    <!-- Buttons: 48dp pills, LabelLarge -->
+    <style name="Widget.Lumen.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/lumen_button_height</item>
+        <item name="android:textAppearance">@style/TextAppearance.Lumen.LabelLarge</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Lumen.Full</item>
+        <item name="android:insetTop">0dp</item><item name="android:insetBottom">0dp</item>
+    </style>
+    <style name="Widget.Lumen.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">@dimen/lumen_button_height</item>
+        <item name="android:textAppearance">@style/TextAppearance.Lumen.LabelLarge</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Lumen.Full</item>
+        <item name="android:insetTop">0dp</item><item name="android:insetBottom">0dp</item>
+    </style>
+    <style name="Widget.Lumen.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/lumen_button_height</item>
+        <item name="android:textAppearance">@style/TextAppearance.Lumen.LabelLarge</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Lumen.Full</item>
+        <item name="strokeColor">@color/lumen_outline</item>
+        <item name="android:insetTop">0dp</item><item name="android:insetBottom">0dp</item>
+    </style>
+    <style name="Widget.Lumen.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">@dimen/lumen_button_height</item>
+        <item name="android:textAppearance">@style/TextAppearance.Lumen.LabelLarge</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Lumen.Full</item>
+    </style>
+    <style name="Widget.Lumen.Button.Danger" parent="Widget.Lumen.Button">
+        <item name="backgroundTint">@color/lumen_danger</item>
+        <item name="android:textColor">@color/lumen_on_danger</item>
+        <item name="iconTint">@color/lumen_on_danger</item>
+    </style>
+
+    <!-- Cards: radius 16, 1dp line border; shadow in light, tonal step in dark (via surface colour) -->
+    <style name="Widget.Lumen.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/lumen_surface_raised</item>
+        <item name="cardElevation">@dimen/lumen_elevation_1</item>
+        <item name="strokeColor">@color/lumen_line</item>
+        <item name="strokeWidth">@dimen/lumen_card_border</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Lumen.Large</item>
+    </style>
+
+    <!-- Chips: selected uses the secondary (sage) tone -->
+    <style name="Widget.Lumen.Chip.Choice" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/lumen_chip_background</item>
+        <item name="chipStrokeColor">@color/lumen_outline</item>
+        <item name="android:textAppearance">@style/TextAppearance.Lumen.LabelLarge</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Lumen.Small</item>
+    </style>
+
+    <!-- Bottom navigation: raised surface, jade-soft pill, labels always shown -->
+    <style name="Widget.Lumen.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="backgroundTint">@color/lumen_surface_raised</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.Lumen.NavIndicator</item>
+        <item name="itemIconTint">@color/lumen_nav_icon</item>
+        <item name="itemTextColor">@color/lumen_nav_label</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.Lumen.LabelMedium</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.Lumen.LabelMedium</item>
+        <item name="labelVisibilityMode">labeled</item>
+    </style>
+    <style name="Widget.Lumen.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/lumen_primary_soft</item>
+    </style>
+    <style name="Widget.Lumen.NavigationRail" parent="Widget.Material3.NavigationRailView">
+        <item name="backgroundTint">@color/lumen_surface_raised</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.Lumen.RailIndicator</item>
+        <item name="itemIconTint">@color/lumen_nav_icon</item>
+        <item name="itemTextColor">@color/lumen_nav_label</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.Lumen.LabelMedium</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.Lumen.LabelMedium</item>
+        <item name="labelVisibilityMode">labeled</item>
+    </style>
+    <style name="Widget.Lumen.RailIndicator" parent="Widget.Material3.NavigationRailView.ActiveIndicator">
+        <item name="android:color">@color/lumen_primary_soft</item>
+    </style>
+
+    <!-- Top bar: page colour at rest, raised + hairline when content scrolls under it (liftOnScroll) -->
+    <style name="Widget.Lumen.AppBarLayout" parent="Widget.Material3.AppBarLayout">
+        <item name="android:background">@color/lumen_surface</item>
+        <item name="liftOnScroll">true</item>
+        <item name="liftOnScrollColor">@color/lumen_surface_raised</item>
+    </style>
+    <style name="Widget.Lumen.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="titleTextAppearance">@style/TextAppearance.Lumen.TitleLarge</item>
+        <item name="titleTextColor">@color/lumen_ink</item>
+    </style>
+
+    <!-- Text field: outlined, radius 8, helper/error below -->
+    <style name="Widget.Lumen.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="shapeAppearance">@style/ShapeAppearance.Lumen.Small</item>
+        <item name="boxStrokeColor">@color/lumen_text_field_stroke</item>
+        <item name="boxStrokeErrorColor">@color/lumen_danger</item>
+        <item name="boxBackgroundColor">@color/lumen_surface_raised</item>
+        <item name="hintTextColor">@color/lumen_primary</item>
+        <item name="helperTextTextAppearance">@style/TextAppearance.Lumen.BodySmall</item>
+        <item name="errorTextAppearance">@style/TextAppearance.Lumen.BodySmall</item>
+    </style>
+
+    <!-- Snackbar: inverse surface, jade action -->
+    <style name="Widget.Lumen.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="shapeAppearance">@style/ShapeAppearance.Lumen.Small</item>
+    </style>
+    <style name="Widget.Lumen.SnackbarButton" parent="Widget.Material3.Button.TextButton.Snackbar">
+        <item name="android:textAppearance">@style/TextAppearance.Lumen.LabelLarge</item>
+    </style>
+
+    <!-- Bottom sheet: overlay surface, 28dp top corners, drag handle -->
+    <style name="ThemeOverlay.Lumen.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Lumen.BottomSheet</item>
+    </style>
+    <style name="Widget.Lumen.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/lumen_surface_overlay</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Lumen.SheetTop</item>
+    </style>
+
+    <!-- Extended FAB: soft primary container, radius 16 -->
+    <style name="Widget.Lumen.ExtendedFab" parent="Widget.Material3.ExtendedFloatingActionButton.Icon.Primary">
+        <item name="backgroundTint">@color/lumen_primary_soft</item>
+        <item name="android:textColor">@color/lumen_on_primary_soft</item>
+        <item name="iconTint">@color/lumen_on_primary_soft</item>
+        <item name="android:textAppearance">@style/TextAppearance.Lumen.LabelLarge</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Lumen.Large</item>
+    </style>
+
+    <!-- Progress -->
+    <style name="Widget.Lumen.LinearProgress" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="indicatorColor">@color/lumen_primary</item>
+        <item name="trackColor">@color/lumen_primary_soft</item>
+        <item name="trackCornerRadius">2dp</item>
+    </style>
+    <style name="Widget.Lumen.CircularProgress" parent="Widget.Material3.CircularProgressIndicator">
+        <item name="indicatorColor">@color/lumen_primary</item>
+        <item name="trackColor">@color/lumen_primary_soft</item>
+        <item name="trackCornerRadius">2dp</item>
+    </style>
+
+    <!-- Dialogs -->
+    <style name="ThemeOverlay.Lumen.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Lumen.ExtraLarge</item>
+        <item name="colorSurface">@color/lumen_surface_overlay</item>
+    </style>
+</resources>

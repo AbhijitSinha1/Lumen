@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen mark, static: saffron sun on a white horizon. 108dp canvas, art inside the centre 66%. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:name="sun_clip">
+        <clip-path android:pathData="M0,0h108v57h-108z" />
+        <group android:name="sun" android:translateX="6" android:translateY="1">
+            <path android:fillColor="#E9A23B" android:pathData="M28,54a20,20 0,0 1,40 0z" />
+        </group>
+    </group>
+    <group android:name="horizon" android:translateX="6" android:translateY="1">
+        <path android:name="line1" android:fillColor="#FFFFFF" android:pathData="M22.5,58h51a2.5,2.5 0,0 1,0 5h-51a2.5,2.5 0,0 1,0 -5z" />
+        <path android:name="line2" android:fillColor="#FFFFFF" android:pathData="M34.5,68h27a2.5,2.5 0,0 1,0 5h-27a2.5,2.5 0,0 1,0 -5z" />
+    </group>
+</vector>

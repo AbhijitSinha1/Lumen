@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: the system plays the animated vector once (600 ms), then hands off to the first screen. -->
+    <style name="Theme.Lumen.Starting" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/lumen_splash_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_lumen_splash</item>
+        <item name="windowSplashScreenAnimationDuration">@integer/lumen_duration_splash</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/lumen_splash_icon_bg</item>
+        <item name="postSplashScreenTheme">@style/Theme.Lumen.Starting.Post</item>
+    </style>
+</resources>

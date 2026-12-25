@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash (AndroidX core-splashscreen). Launcher activity: android:theme="@style/Theme.Lumen.Starting",
+         then installSplashScreen() before super.onCreate(). Set postSplashScreenTheme to your app theme. -->
+    <style name="Theme.Lumen.Starting" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/lumen_splash_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_lumen_splash_static</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/lumen_splash_icon_bg</item>
+        <item name="postSplashScreenTheme">@style/Theme.Lumen.Starting.Post</item>
+    </style>
+    <!-- Override in your app: <style name="Theme.Lumen.Starting.Post" parent="Theme.Lumen" /> (Views)
+         or parent="android:Theme.Material.Light.NoActionBar" (Compose). -->
+    <style name="Theme.Lumen.Starting.Post" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ShapeAppearance.Lumen.ExtraSmall" parent="">
+        <item name="cornerFamily">rounded</item><item name="cornerSize">@dimen/lumen_radius_xs</item>
+    </style>
+    <style name="ShapeAppearance.Lumen.Small" parent="">
+        <item name="cornerFamily">rounded</item><item name="cornerSize">@dimen/lumen_radius_sm</item>
+    </style>
+    <style name="ShapeAppearance.Lumen.Medium" parent="">
+        <item name="cornerFamily">rounded</item><item name="cornerSize">@dimen/lumen_radius_md</item>
+    </style>
+    <style name="ShapeAppearance.Lumen.Large" parent="">
+        <item name="cornerFamily">rounded</item><item name="cornerSize">@dimen/lumen_radius_lg</item>
+    </style>
+    <style name="ShapeAppearance.Lumen.ExtraLarge" parent="">
+        <item name="cornerFamily">rounded</item><item name="cornerSize">@dimen/lumen_radius_xl</item>
+    </style>
+    <style name="ShapeAppearance.Lumen.Full" parent="">
+        <item name="cornerFamily">rounded</item><item name="cornerSize">50%</item>
+    </style>
+    <style name="ShapeAppearance.Lumen.SheetTop" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">@dimen/lumen_radius_xl</item>
+        <item name="cornerSizeTopRight">@dimen/lumen_radius_xl</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+</resources>

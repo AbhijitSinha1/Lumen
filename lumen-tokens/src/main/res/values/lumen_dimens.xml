@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spacing (4 dp grid) -->
+    <dimen name="lumen_space_1">4dp</dimen>
+    <dimen name="lumen_space_2">8dp</dimen>
+    <dimen name="lumen_space_3">12dp</dimen>
+    <dimen name="lumen_space_4">16dp</dimen>
+    <dimen name="lumen_space_6">24dp</dimen>
+    <dimen name="lumen_space_8">32dp</dimen>
+    <!-- Corners -->
+    <dimen name="lumen_radius_xs">4dp</dimen>
+    <dimen name="lumen_radius_sm">8dp</dimen>
+    <dimen name="lumen_radius_md">12dp</dimen>
+    <dimen name="lumen_radius_lg">16dp</dimen>
+    <dimen name="lumen_radius_xl">28dp</dimen>
+    <!-- Elevation levels (light theme casts these as shadows; dark theme steps surface colour instead) -->
+    <dimen name="lumen_elevation_0">0dp</dimen>
+    <dimen name="lumen_elevation_1">1dp</dimen>
+    <dimen name="lumen_elevation_2">3dp</dimen>
+    <dimen name="lumen_elevation_3">6dp</dimen>
+    <dimen name="lumen_card_border">1dp</dimen>
+    <!-- Sizes -->
+    <dimen name="lumen_touch_target">48dp</dimen>
+    <dimen name="lumen_button_height">48dp</dimen>
+    <dimen name="lumen_top_bar_height">64dp</dimen>
+    <dimen name="lumen_bottom_nav_height">80dp</dimen>
+    <dimen name="lumen_list_max_width">720dp</dimen>
+    <!-- Motion distances -->
+    <dimen name="lumen_motion_rise">8dp</dimen>
+    <dimen name="lumen_motion_shared_axis">30dp</dimen>
+</resources>

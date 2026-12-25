@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose app: the window theme only needs to be edge-to-edge; LumenTheme styles the UI. -->
+    <style name="Theme.Lumen.Starting.Post" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/lumen_surface</item>
+    </style>
+</resources>
