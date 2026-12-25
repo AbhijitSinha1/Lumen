@@ -218,7 +218,7 @@ private fun LivingMotionLabScreen(
                                 .clip(RoundedCornerShape(16.dp))
                                 .background(e.color)
                                 .lumenAmbientGlow(scrollFraction = { (scroll.value / 600f).coerceIn(0f, 1f) })
-                                .then(if (e.border != null) Modifier.border(e.border, RoundedCornerShape(16.dp)) else Modifier)
+                                .then(e.border?.let { b -> Modifier.border(b, RoundedCornerShape(16.dp)) } ?: Modifier)
                                 .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {

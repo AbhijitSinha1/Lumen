@@ -31,7 +31,7 @@ val LocalLumenAnimatedVisibilityScope = compositionLocalOf<AnimatedVisibilitySco
 @Composable
 fun LumenSharedContainer(
     modifier: Modifier = Modifier,
-    content: @Composable SharedTransitionScope.() -> Unit,
+    content: @Composable () -> Unit,
 ) {
     SharedTransitionLayout(modifier = modifier) {
         CompositionLocalProvider(LocalLumenSharedTransitionScope provides this) {
